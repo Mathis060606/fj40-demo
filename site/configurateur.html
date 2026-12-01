@@ -183,7 +183,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 // ─────────────────────────────────────────────────────────────
 // CATALOGUE DES OPTIONS — prix provisoires, à remplacer par les vrais
 // ─────────────────────────────────────────────────────────────
-const PRIX_DE_BASE = 89000;  // véhicule sans aucune option (décision de Mathis)
+const PRIX_DE_BASE = 79000;  // véhicule sans aucune option (décision de Mathis, 01/12/2026)
 const STYLE_CUIR_PRET = true;
 const CHOIX_UNIQUES = ['modele', 'moteur', 'carrosserie', 'finition', 'toit_type', 'toit', 'bache', 'calandre', 'jantes_type', 'jantes', 'pneus', 'pare_chocs', 'sieges', 'cuir', 'cuir_cotes', 'fil', 'cuir_style'];
 const actifs = () => CHOIX_UNIQUES.filter(cle => (!CATALOGUE[cle].si || CATALOGUE[cle].si(etat)) && CATALOGUE[cle].choix.some(c => c.id === etat[cle]));
@@ -204,23 +204,23 @@ const CATALOGUE = {
   // Les couleurs à l'écran (hex) sont des approximations, à comparer avec un nuancier réel.
   carrosserie: { titre: 'Carrosserie', type: 'couleur', materiau: 'Carrosserie', choix: [
     { id: 'blanc', nom: 'Cygnus White (T12)', hex: '#ebe8dc', prix: 0 },
-    { id: 'sable', nom: 'Dune Beige (416)', hex: '#c4ab7f', prix: 1200 },
-    { id: 'moutarde', nom: 'Yellow (541)', hex: '#d9a520', prix: 1300 },
-    { id: 'pollux', nom: 'Pollux Orange (304)', hex: '#d2601e', prix: 1300 },
-    { id: 'pueblo', nom: 'Pueblo Brown (415)', hex: '#6b4428', prix: 1300 },
+    { id: 'sable', nom: 'Dune Beige (416)', hex: '#c4ab7f', prix: 850 },
+    { id: 'moutarde', nom: 'Yellow (541)', hex: '#d9a520', prix: 850 },
+    { id: 'pollux', nom: 'Pollux Orange (304)', hex: '#d2601e', prix: 850 },
+    { id: 'pueblo', nom: 'Pueblo Brown (415)', hex: '#6b4428', prix: 850 },
     { id: 'rouge', nom: 'Freeborn Red (309)', hex: '#9b1b1c', prix: 1500 },
-    { id: 'rustic', nom: 'Rustic Green (621)', hex: '#566b45', prix: 1300 },
-    { id: 'kaki', nom: 'Olive (637)', hex: '#6a6538', prix: 1300 },
-    { id: 'cadet', nom: 'Cadet Blue (T449)', hex: '#4c6668', prix: 1300 },  // teinte du début, préférée par Mathis (04/10/2026)
-    { id: 'ciel', nom: 'Sky Blue (854)', hex: '#86b0d0', prix: 1200 },
-    { id: 'royal', nom: 'Royal Blue (T452)', hex: '#234a8c', prix: 1300 },
-    { id: 'medium_bleu', nom: 'Medium Blue (857)', hex: '#3b6894', prix: 1300 },
-    { id: 'heath', nom: 'Heath Gray (113)', hex: '#8f9290', prix: 1200 },
-    { id: 'metal_gray', nom: 'Metal Gray', hex: '#6b6d70', prix: 1300, metallise: true },  // métallisée, recalée sur les photos de Mathis (04/10/2026) ; code Toyota à confirmer
+    { id: 'rustic', nom: 'Rustic Green (621)', hex: '#566b45', prix: 850 },
+    { id: 'kaki', nom: 'Olive (637)', hex: '#6a6538', prix: 850 },
+    { id: 'cadet', nom: 'Cadet Blue (T449)', hex: '#4c6668', prix: 850 },  // teinte du début, préférée par Mathis (04/10/2026)
+    { id: 'ciel', nom: 'Sky Blue (854)', hex: '#86b0d0', prix: 850 },
+    { id: 'royal', nom: 'Royal Blue (T452)', hex: '#234a8c', prix: 850 },
+    { id: 'medium_bleu', nom: 'Medium Blue (857)', hex: '#3b6894', prix: 850 },
+    { id: 'heath', nom: 'Heath Gray (113)', hex: '#8f9290', prix: 850 },
+    { id: 'metal_gray', nom: 'Metal Gray', hex: '#6b6d70', prix: 850, metallise: true },  // métallisée, recalée sur les photos de Mathis (04/10/2026) ; code Toyota à confirmer
     // hors catalogue Toyota
-    { id: 'ardoise', nom: 'Gris Ardoise', hex: '#6c7174', prix: 1300 },  // gris uni du FJ40 1967 des photos de Mathis (04/10/2026)
-    { id: 'emeraude', nom: 'Vert Émeraude', hex: '#1f6669', prix: 1300 },  // mesuré sur les photos de Mathis (FJ40 Classic 4x4 Import)
-    { id: 'brume', nom: 'Vert Brume', hex: '#8cae9b', prix: 1200 },
+    { id: 'ardoise', nom: 'Gris Ardoise', hex: '#6c7174', prix: 850 },  // gris uni du FJ40 1967 des photos de Mathis (04/10/2026)
+    { id: 'emeraude', nom: 'Vert Émeraude', hex: '#1f6669', prix: 850 },  // mesuré sur les photos de Mathis (FJ40 Classic 4x4 Import)
+    { id: 'brume', nom: 'Vert Brume', hex: '#8cae9b', prix: 850 },
     { id: 'noir', nom: 'Noir Profond', hex: '#101011', prix: 1800 },
   ]},
   finition: { titre: 'Finition de la peinture', type: 'liste', choix: [
@@ -232,7 +232,7 @@ const CATALOGUE = {
     { id: 'sans', nom: 'Sans toit', prix: 0, montre: [] },
     { id: 'rigide', nom: 'Hard top', prix: 2500 },
     { id: 'bache', nom: 'Soft top', prix: 2000 },
-    { id: 'les_deux', nom: 'Hard top + soft top', prix: 4500, montre: ['bache', 'hardtop_sol'] },  // soft top monté, hard top posé à côté
+    { id: 'les_deux', nom: 'Hard top + soft top', prix: 4000, montre: ['bache', 'hardtop_sol'] },  // soft top monté, hard top posé à côté
   ]},
   // Hard top de la couleur de la carrosserie par défaut ; autre couleur en option (décision de Mathis, prix provisoires).
   toit: { titre: 'Couleur du hard top', type: 'couleur', materiau: 'Toit', petit: true, si: e => ['rigide', 'les_deux'].includes(e.toit_type), choix: [
@@ -307,8 +307,7 @@ const CATALOGUE = {
     { id: 'ome', nom: 'Kit suspension Old Man Emu', prix: 3500 },
     { id: 'direction', nom: 'Direction hydraulique', prix: 2500 },
     { id: 'radio', nom: 'Radio rétro Bluetooth', prix: 1100 },
-    { id: 'ceintures', nom: 'Ceintures 3 points', prix: null },
-    { id: 'alarme', nom: 'Alarme + traceur GPS', prix: null },
+    { id: 'ceintures', nom: 'Ceintures 3 points', prix: 250 },
     // ajoutés le 04/10/2026 — prix provisoires, à valider par Mathis
     { id: 'phares_led', nom: 'Phares LED 7 pouces', prix: 650 },
     { id: 'isolation', nom: 'Isolation phonique et thermique', prix: 1800 },
@@ -319,7 +318,7 @@ const CATALOGUE = {
     { id: 'camera', nom: 'Caméra de recul discrète', prix: 700 },
     { id: 'echappement', nom: 'Échappement inox', prix: 1400 },
     { id: 'anticorrosion', nom: 'Traitement anticorrosion des corps creux', prix: 1200 },
-    { id: 'coffre', nom: 'Coffre de rangement verrouillable', prix: 900 },
+    { id: 'coffre', nom: 'Coffre de rangement verrouillable et mini-frigo', prix: 500 },
   ]},
   accessoires: { titre: 'Accessoires', type: 'cases', choix: [
     { id: 'galerie', nom: 'Galerie de toit (avec hard top)', prix: 950, si: e => e.toit_type === 'rigide' },
@@ -477,7 +476,7 @@ const TRAD = {
   'Caméra de recul discrète': ['Discreet reversing camera', 'Cámara de marcha atrás discreta'],
   'Échappement inox': ['Stainless steel exhaust', 'Escape de acero inoxidable'],
   'Traitement anticorrosion des corps creux': ['Cavity rust-proofing treatment', 'Tratamiento anticorrosión de cavidades'],
-  'Coffre de rangement verrouillable': ['Lockable storage box', 'Cofre de almacenamiento con cerradura'],
+  'Coffre de rangement verrouillable et mini-frigo': ['Lockable storage box and mini fridge', 'Cofre con cerradura y mini nevera'],
   'Phares antibrouillard': ['Fog lights', 'Faros antiniebla'],
   'Treuil WARN VR EVO 10 (10 000 lb)': ['WARN VR EVO 10 winch (10,000 lb)', 'Cabrestante WARN VR EVO 10 (10 000 lb)'],
   'Snorkel Safari': ['Safari snorkel', 'Snorkel Safari'],
