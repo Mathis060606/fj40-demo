@@ -573,10 +573,12 @@
           </select>
         </div>
         <div class="champ entier"><label for="message" data-i="f.message"></label><textarea id="message" name="message" data-i-ph="f.message.ph"></textarea></div>
+        <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <label class="accord" for="accord"><input type="checkbox" id="accord" name="accord" required><span data-i="f.accord"></span></label>
         <div class="envoi">
           <button class="bouton plein" type="submit"><span data-i="f.envoyer"></span><span class="fleche" aria-hidden="true">→</span></button>
           <p class="doux" id="erreur" hidden data-i="f.erreur"></p>
+          <p class="doux" id="echec" hidden role="alert"><span data-i="f.echec"></span> <a href="mailto:contact@cruiserheritage.com">contact@cruiserheritage.com</a></p>
           <p class="merci" id="merci" hidden data-i="f.merci" role="status"></p>
         </div>
       </form>
@@ -785,6 +787,8 @@ const TEXTES = {
     'Demo version: sending requests is not connected yet.',
     'Versión de demostración: el envío de solicitudes aún no está conectado.'],
   'f.config': ['Votre configuration', 'Your configuration', 'Su configuración'],
+  'f.envoi': ['Envoi en cours…', 'Sending…', 'Enviando…'],
+  'f.echec': ['L’envoi n’a pas abouti. Réessayez dans un instant ou écrivez-nous directement :', 'Your request could not be sent. Please try again shortly or write to us directly:', 'No se pudo enviar. Inténtelo de nuevo en un momento o escríbanos directamente:'],
   'f.retirer': ['Retirer', 'Remove', 'Quitar'],
   'f.nom': ['Nom et prénom', 'Full name', 'Nombre y apellidos'],
   'f.email': ['E-mail', 'Email', 'Correo electrónico'],
@@ -974,13 +978,50 @@ if (configuration) {
 }
 document.getElementById('config-retirer').onclick = () => montrerConfiguration(null);
 
-formulaire.addEventListener('submit', e => {
+// Envoi des demandes de devis par e-mail vers la boîte de la marque (service FormSubmit : sans compte ;
+// au tout premier envoi, FormSubmit écrit à cette adresse pour faire confirmer l'activation, une seule fois).
+// La version de démonstration privée (Artifact) ne peut pas joindre d'autre site : l'envoi y reste désactivé.
+const ADRESSE_DEVIS = 'contact@cruiserheritage.com';
+const ENVOI_DEVIS = 'https://formsubmit.co/ajax/' + ADRESSE_DEVIS;
+const ENVOI_ACTIF = !CONFIGURATEUR_SUPERPOSE;
+if (ENVOI_ACTIF) document.querySelector('.note-demo')?.remove();
+formulaire.addEventListener('submit', async e => {
   e.preventDefault();
   const ok = formulaire.nom.value.trim() && formulaire.email.checkValidity() && formulaire.email.value && formulaire.accord.checked;
   document.getElementById('erreur').hidden = !!ok;
+  document.getElementById('echec').hidden = true;
   if (!ok) return;
-  // À brancher : envoi réel de la demande (e-mail ou outil de suivi des clients)
-  document.getElementById('merci').hidden = false;
+  if (formulaire._honey.value) return;   // champ invisible rempli : robot
+  if (!ENVOI_ACTIF) { document.getElementById('merci').hidden = false; return; }
+  const bouton = formulaire.querySelector('button[type=submit]');
+  const texteBouton = bouton.innerHTML;
+  bouton.disabled = true; bouton.textContent = tx('f.envoi');
+  const v = formulaire.vehicule;
+  const donnees = {
+    _subject: `Demande de devis — ${MARQUE} — ${formulaire.nom.value.trim()}`,
+    _template: 'table',
+    _replyto: formulaire.email.value.trim(),
+    'Nom': formulaire.nom.value.trim(),
+    'E-mail': formulaire.email.value.trim(),
+    'Téléphone': formulaire.telephone.value.trim() || '—',
+    'Pays': formulaire.pays.value.trim() || '—',
+    'Véhicule': v.options[v.selectedIndex]?.textContent || v.value,
+    'Message': formulaire.message.value.trim() || '—',
+    'Configuration': formulaire.configuration.value.trim() || '—',
+    'Langue du site': langue.toUpperCase(),
+  };
+  try {
+    const r = await fetch(ENVOI_DEVIS, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(donnees) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
+    document.getElementById('merci').hidden = false;
+    formulaire.reset(); montrerConfiguration(null);
+  } catch (err) {
+    console.warn('Envoi du devis impossible :', err);
+    document.getElementById('echec').hidden = false;
+  } finally {
+    bouton.disabled = false; bouton.innerHTML = texteBouton;
+  }
 });
 
 // ─────────────────────────────────────────────────────────────
