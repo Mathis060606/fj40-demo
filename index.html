@@ -185,7 +185,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 // ─────────────────────────────────────────────────────────────
 const PRIX_DE_BASE = 89000;  // véhicule sans aucune option (décision de Mathis)
 const STYLE_CUIR_PRET = true;
-const CHOIX_UNIQUES = ['modele', 'moteur', 'carrosserie', 'toit_type', 'toit', 'bache', 'calandre', 'jantes_type', 'jantes', 'pneus', 'pare_chocs', 'sieges', 'cuir', 'cuir_cotes', 'fil', 'cuir_style'];
+const CHOIX_UNIQUES = ['modele', 'moteur', 'carrosserie', 'finition', 'toit_type', 'toit', 'bache', 'calandre', 'jantes_type', 'jantes', 'pneus', 'pare_chocs', 'sieges', 'cuir', 'cuir_cotes', 'fil', 'cuir_style'];
 const actifs = () => CHOIX_UNIQUES.filter(cle => (!CATALOGUE[cle].si || CATALOGUE[cle].si(etat)) && CATALOGUE[cle].choix.some(c => c.id === etat[cle]));
 // Un fichier 3D par modèle. FJ43 = FJ40 allongé par outils/fj43.py (empattement +145 mm, porte-à-faux arrière +230 mm)
 const FICHIERS_3D = { fj40: 'modeles/fj40.glb', fj43: 'modeles/fj43.glb' };
@@ -222,6 +222,10 @@ const CATALOGUE = {
     { id: 'emeraude', nom: 'Vert Émeraude', hex: '#1f6669', prix: 1300 },  // mesuré sur les photos de Mathis (FJ40 Classic 4x4 Import)
     { id: 'brume', nom: 'Vert Brume', hex: '#8cae9b', prix: 1200 },
     { id: 'noir', nom: 'Noir Profond', hex: '#101011', prix: 1800 },
+  ]},
+  finition: { titre: 'Finition de la peinture', type: 'liste', choix: [
+    { id: 'brillant', nom: 'Brillante', prix: 0 },
+    { id: 'mat', nom: 'Mate', prix: null },  // prix à fixer par Mathis (01/12/2026)
   ]},
   toit_type: { titre: 'Toit', type: 'liste', choix: [
     // « montre » = variante(s) 3D affichée(s) pour ce choix ([] = aucun toit, véhicule ouvert)
@@ -401,6 +405,9 @@ const TRAD = {
   'FJ40 · châssis court (empattement 2 285 mm)': ['FJ40 · short wheelbase (2,285 mm)', 'FJ40 · chasis corto (batalla 2.285 mm)'],
   'FJ43 · châssis moyen (empattement 2 430 mm)': ['FJ43 · medium wheelbase (2,430 mm)', 'FJ43 · chasis medio (batalla 2.430 mm)'],
   'Carrosserie': ['Body color', 'Carrocería'],
+  'Finition de la peinture': ['Paint finish', 'Acabado de la pintura'],
+  'Brillante': ['Gloss', 'Brillante'],
+  'Mate': ['Matte', 'Mate'],
   'Toit': ['Roof', 'Techo'],
   'Couleur du hard top': ['Hard top color', 'Color del hard top'],
   'Sans toit': ['No top', 'Sin techo'],
@@ -498,7 +505,7 @@ const VUES = {
 // ─────────────────────────────────────────────────────────────
 // ÉTAT (lu depuis le lien partagé s'il y en a un)
 // ─────────────────────────────────────────────────────────────
-const etat = { modele: 'fj40', moteur: 'origine', carrosserie: 'blanc', toit_type: 'sans', toit: 'assorti', bache: 'noir', calandre: 'blanc', jantes_type: 'origine', jantes: 'blanc', pneus: 'standard', sieges: 'banquette', cuir: 'caramel', cuir_cotes: 'identique', fil: 'creme', cuir_style: 'losange', pare_chocs: 'noir', accessoires: new Set(), equipements: new Set() };
+const etat = { modele: 'fj40', moteur: 'origine', carrosserie: 'blanc', finition: 'brillant', toit_type: 'sans', toit: 'assorti', bache: 'noir', calandre: 'blanc', jantes_type: 'origine', jantes: 'blanc', pneus: 'standard', sieges: 'banquette', cuir: 'caramel', cuir_cotes: 'identique', fil: 'creme', cuir_style: 'losange', pare_chocs: 'noir', accessoires: new Set(), equipements: new Set() };
 const CASES = ['accessoires', 'equipements'];
 (function lireLien() {
   const p = new URLSearchParams(location.hash.slice(1));
@@ -965,9 +972,13 @@ function appliquer(immediat = false) {
   document.getElementById('nom-modele').textContent = etat.modele.toUpperCase();
   const carr = trouver('carrosserie'), coul = carr.hex;
   viser('Carrosserie', coul, immediat);
+  const mat = etat.finition === 'mat';
   for (const m of [materiaux.Carrosserie, materiaux.Toit]) {  // peinture métallisée : reflets plus marqués
-    m.metalness = carr.metallise ? 0.55 : (m === materiaux.Toit ? 0.05 : 0);
+    m.metalness = carr.metallise ? (mat ? 0.4 : 0.55) : (m === materiaux.Toit ? 0.05 : 0);
     m.roughness = carr.metallise ? 0.3 : (m === materiaux.Toit ? 0.35 : 0.42);
+    // finition mate : pas de vernis brillant, surface satinée qui diffuse la lumière
+    if (mat) m.roughness = 0.72;
+    m.clearcoat = mat ? 0 : (m === materiaux.Toit ? 0.8 : 1);
   }
   viser('Toit', trouver('toit').hex ?? coul, immediat);  // par défaut : couleur de la carrosserie
   viser('Bache', trouver('bache').hex, immediat);
