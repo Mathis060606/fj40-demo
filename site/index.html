@@ -69,7 +69,9 @@
   .menu { display: flex; gap: 30px; margin-left: auto; }
   .menu a { font-size: 13px; letter-spacing: .06em; text-decoration: none; color: rgba(242, 239, 233, .78); transition: color .2s; }
   .menu a:hover { color: var(--ivoire); }
-  .langues { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--filet); border-radius: 999px; }
+  .langues { display: flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--filet); border-radius: 999px; }
+  .langues .globe { flex: none; margin: 0 4px 0 8px; color: var(--pierre); }
+  @media (max-width: 380px) { .langues .globe { display: none; } }
   .langues button { background: none; border: 0; padding: 6px 10px; border-radius: 999px; font: 500 12px/1 var(--fiche); letter-spacing: .08em; color: var(--pierre); cursor: pointer; }
   @media (pointer: coarse) { .langues button { min-width: 44px; min-height: 44px; padding: 0 10px; } }
   @media (hover: none) { .galerie .etiquette em { opacity: 1; transform: none; } }
@@ -871,9 +873,13 @@ function appliquerLangue(l, memoriser) {
   construireGalerie();
 }
 
-for (const zone of document.querySelectorAll('.langues')) for (const l of LANGUES) {
+const GLOBE = '<svg class="globe" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg>';
+const NOMS_LANGUES = { en: 'English', fr: 'Français', es: 'Español' };
+const ORDRE_LANGUES = ['en', 'fr', 'es'];  // affichage : anglais en premier (demande de Mathis, 01/12/2026)
+for (const zone of document.querySelectorAll('.langues')) zone.insertAdjacentHTML('beforeend', GLOBE);
+for (const zone of document.querySelectorAll('.langues')) for (const l of ORDRE_LANGUES) {
   const b = document.createElement('button');
-  b.type = 'button'; b.textContent = l.toUpperCase(); b.dataset.l = l;
+  b.type = 'button'; b.textContent = l.toUpperCase(); b.dataset.l = l; b.title = NOMS_LANGUES[l]; b.lang = l;
   b.onclick = () => appliquerLangue(l, true);
   zone.appendChild(b);
 }
