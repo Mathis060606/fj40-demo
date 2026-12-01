@@ -118,6 +118,51 @@
   .bientot .corps { justify-content: space-between; }
   .bientot .filigrane { font: italic 400 clamp(64px, 8vw, 112px)/.9 var(--titre); color: rgba(242, 239, 233, .07); margin: 8px 0 0 -4px; user-select: none; }
 
+  /* La collection (esprit « Bespoke Series ») : un modèle ouvert en grand, les autres en bandes verticales */
+  .collection { display: flex; height: clamp(560px, 78vh, 760px); border: 1px solid var(--filet); border-radius: 4px; overflow: hidden; background: #0b0b0c; }
+  .modele { position: relative; flex: 0 0 92px; min-width: 0; overflow: hidden; border-left: 1px solid var(--filet); transition: flex-grow .8s cubic-bezier(.2, .7, .2, 1), flex-basis .8s cubic-bezier(.2, .7, .2, 1); }
+  .modele:first-child { border-left: 0; }
+  .modele.actif { flex: 1 1 auto; }
+  .modele > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 60%; opacity: .35; transition: opacity .8s; }
+  .modele.actif > img { opacity: 1; }
+  .modele::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(11,11,12,.92) 0%, rgba(11,11,12,.55) 34%, rgba(11,11,12,0) 60%), linear-gradient(0deg, rgba(11,11,12,.7) 0%, rgba(11,11,12,0) 40%); }
+  .modele .filigrane { position: absolute; right: 4%; bottom: 6%; font: italic 400 clamp(90px, 14vw, 220px)/.9 var(--titre); color: rgba(242, 239, 233, .06); margin: 0; user-select: none; }
+  .modele .onglet { position: absolute; inset: 0; z-index: 2; width: 100%; background: none; border: 0; color: var(--ivoire); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 26px 0; transition: background .3s; }
+  .modele .onglet:hover { background: rgba(242, 239, 233, .04); }
+  .modele .onglet:focus-visible { outline: 1px solid var(--or); outline-offset: -4px; }
+  .modele.actif .onglet { display: none; }
+  .onglet .num { font: 500 12px/1 var(--fiche); letter-spacing: .14em; color: var(--or); }
+  .nom-vertical, .prix-vertical { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+  .nom-vertical { font: 400 30px/1 var(--titre); letter-spacing: .04em; }
+  .prix-vertical { font: 500 12px/1 var(--fiche); letter-spacing: .12em; text-transform: uppercase; color: var(--pierre); }
+  .modele .contenu { position: absolute; z-index: 1; left: 0; bottom: 0; width: min(560px, 100%); padding: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; gap: 16px; opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity .5s, transform .6s, visibility .5s; }
+  .modele.actif .contenu { opacity: 1; visibility: visible; transform: none; transition-delay: .35s; }
+  .modele .contenu .sur { margin: 0; }
+  .modele .prix { margin: 0; font: italic 400 22px/1.2 var(--titre); color: var(--or); }
+  .modele h3 { font-size: clamp(46px, 6.4vw, 92px); line-height: .92; font-weight: 300; }
+  .modele h3 em { color: var(--or); }
+  .chiffres { margin: 8px 0 6px; display: grid; grid-template-columns: repeat(4, auto); gap: 12px 28px; }
+  .chiffres dt { font: 400 11px/1.4 var(--fiche); letter-spacing: .12em; text-transform: uppercase; color: var(--pierre); }
+  .chiffres dd { margin: 4px 0 0; font-size: 15px; }
+  .modele .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  @media (max-width: 860px) {
+    .collection { flex-direction: column; height: auto; }
+    .modele { flex: 0 0 auto; border-left: 0; border-top: 1px solid var(--filet); min-height: 68px; }
+    .modele:first-child { border-top: 0; }
+    .modele.actif { min-height: 0; }
+    .modele .onglet { flex-direction: row; justify-content: flex-start; padding: 0 20px; gap: 16px; }
+    .nom-vertical, .prix-vertical { writing-mode: horizontal-tb; transform: none; }
+    .nom-vertical { font-size: 24px; }
+    .prix-vertical { margin-left: auto; }
+    .modele > img { display: none; }
+    .modele.actif > img { display: block; position: relative; height: auto; aspect-ratio: 16 / 10; object-position: 60% 60%; }
+    .modele::after { display: none; }
+    .modele .contenu { display: none; position: relative; width: 100%; padding: 24px 20px 30px; }
+    .modele.actif .contenu { display: flex; }
+    .modele .filigrane { display: none; }
+    .chiffres { grid-template-columns: 1fr 1fr; }
+  }
+
   /* Bandeau configurateur */
   .bandeau { position: relative; overflow: hidden; display: flex; align-items: center; min-height: max(41vw, 600px); background: #050506; }
   .bandeau > img { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 74%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; -webkit-mask-image: linear-gradient(270deg, transparent 0, rgba(0,0,0,.35) 22%, #000 52%), linear-gradient(0deg, transparent 0, #000 16%, #000 84%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(270deg, transparent 0, rgba(0,0,0,.35) 22%, #000 52%), linear-gradient(0deg, transparent 0, #000 16%, #000 84%, transparent 100%); mask-composite: intersect; }
@@ -359,38 +404,58 @@
           <h2 class="apparait" data-i="veh.titre"></h2>
         </div>
       </div>
-      <div class="grille">
-        <article class="carte apparait">
-          <div class="image"><img src="photos-reelles/cadet-profil-1600.webp" srcset="photos-reelles/cadet-profil-800.webp 800w, photos-reelles/cadet-profil-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 60vw" width="1200" height="1600" alt="Toyota Land Cruiser FJ40 Cadet Blue" loading="lazy" style="object-position:50% 56%"></div>
-          <div class="corps">
-            <span class="etat" data-i="fj.etat"></span>
-            <h3>Land Cruiser <em style="color:var(--or)">FJ40</em></h3>
-            <p class="doux" data-i="fj.texte"></p>
-            <dl class="fiche">
-              <div><dt data-i="fj.l1"></dt><dd data-i="fj.v1"></dd></div>
-              <div><dt data-i="fj.l2"></dt><dd data-i="fj.v2"></dd></div>
-              <div><dt data-i="fj.l3"></dt><dd data-i="fj.v3"></dd></div>
-              <div><dt data-i="fj.l4"></dt><dd data-i="fj.v4"></dd></div>
+      <div class="collection apparait" id="collection">
+        <article class="modele actif" data-modele="fj40">
+          <img src="images/collection-fj40-1600.webp" srcset="images/collection-fj40-800.webp 800w, images/collection-fj40-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 80vw" width="2000" height="1125" alt="Toyota Land Cruiser FJ40" loading="lazy">
+          <button class="onglet" type="button" aria-expanded="true" aria-controls="m-fj40"><span class="num">01</span><span class="nom-vertical">FJ40</span><span class="prix-vertical" data-i="col.fj40.prix"></span></button>
+          <div class="contenu" id="m-fj40">
+            <p class="sur" data-i="col.fj40.genre"></p>
+            <p class="prix" data-i="col.fj40.prix"></p>
+            <h3>Land Cruiser <em>FJ40</em></h3>
+            <dl class="chiffres">
+              <div><dt data-i="col.moteur"></dt><dd data-i="col.moteur.v"></dd></div>
+              <div><dt data-i="col.empattement"></dt><dd data-i="col.fj40.emp"></dd></div>
+              <div><dt data-i="col.longueur"></dt><dd data-i="col.fj40.long"></dd></div>
+              <div><dt data-i="col.toit"></dt><dd data-i="col.toit.v"></dd></div>
             </dl>
             <div class="actions">
-              <a class="bouton plein vers-configurateur" href="configurateur.html"><span data-i="fj.cta"></span><span class="fleche" aria-hidden="true">→</span></a>
+              <a class="bouton plein vers-configurateur" href="configurateur.html" data-preset="modele=fj40"><span data-i="fj.cta"></span><span class="fleche" aria-hidden="true">→</span></a>
               <a class="bouton trait" href="#contact" data-vehicule="fj40" data-i="hero.cta2"></a>
             </div>
           </div>
         </article>
-        <article class="carte bientot apparait" style="--delai:.12s">
-          <div class="corps">
-            <span class="etat" data-i="lr.etat"></span>
-            <div>
-              <h3>Land Rover</h3>
-              <p class="filigrane" aria-hidden="true">Series</p>
+        <article class="modele" data-modele="fj43">
+          <img src="images/collection-fj43-1600.webp" srcset="images/collection-fj43-800.webp 800w, images/collection-fj43-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 80vw" width="2000" height="1125" alt="Toyota Land Cruiser FJ43" loading="lazy">
+          <button class="onglet" type="button" aria-expanded="false" aria-controls="m-fj43"><span class="num">02</span><span class="nom-vertical">FJ43</span><span class="prix-vertical" data-i="col.fj43.prix"></span></button>
+          <div class="contenu" id="m-fj43">
+            <p class="sur" data-i="col.fj43.genre"></p>
+            <p class="prix" data-i="col.fj43.prix"></p>
+            <h3>Land Cruiser <em>FJ43</em></h3>
+            <dl class="chiffres">
+              <div><dt data-i="col.moteur"></dt><dd data-i="col.moteur.v"></dd></div>
+              <div><dt data-i="col.empattement"></dt><dd data-i="col.fj43.emp"></dd></div>
+              <div><dt data-i="col.longueur"></dt><dd data-i="col.fj43.long"></dd></div>
+              <div><dt data-i="col.toit"></dt><dd data-i="col.toit.v"></dd></div>
+            </dl>
+            <div class="actions">
+              <a class="bouton plein vers-configurateur" href="configurateur.html" data-preset="modele=fj43"><span data-i="fj.cta"></span><span class="fleche" aria-hidden="true">→</span></a>
+              <a class="bouton trait" href="#contact" data-vehicule="fj43" data-i="hero.cta2"></a>
             </div>
+          </div>
+        </article>
+        <article class="modele" data-modele="lr">
+          <p class="filigrane" aria-hidden="true">Series</p>
+          <button class="onglet" type="button" aria-expanded="false" aria-controls="m-lr"><span class="num">03</span><span class="nom-vertical">Land Rover</span><span class="prix-vertical" data-i="col.lr.prix"></span></button>
+          <div class="contenu" id="m-lr">
+            <p class="sur" data-i="lr.etat"></p>
+            <h3>Land Rover <em>Series</em></h3>
             <p class="doux" data-i="lr.texte"></p>
             <div class="actions">
               <a class="bouton trait" href="#contact" data-vehicule="land-rover" data-i="lr.cta"></a>
             </div>
           </div>
         </article>
+      </div>
       </div>
     </div>
   </section>
@@ -499,6 +564,7 @@
           <label for="vehicule" data-i="f.vehicule"></label>
           <select id="vehicule" name="vehicule">
             <option value="fj40">Toyota Land Cruiser FJ40</option>
+            <option value="fj43">Toyota Land Cruiser FJ43</option>
             <option value="land-rover" data-i="f.v.lr"></option>
             <option value="autre" data-i="f.v.autre"></option>
           </select>
@@ -603,6 +669,22 @@ const TEXTES = {
   'fj.v4': ['Freins à disque, direction hydraulique, suspension Old Man Emu, climatisation…', 'Disc brakes, power steering, Old Man Emu suspension, air conditioning…', 'Frenos de disco, dirección asistida, suspensión Old Man Emu, aire acondicionado…'],
   'fj.cta': ['Configurer', 'Configure', 'Configurar'],
   'lr.etat': ['Bientôt', 'Coming soon', 'Próximamente'],
+  // La collection (cotes Toyota : toyota-global.com ; prix de base du FJ40 fixé par Mathis, FJ43 à fixer)
+  'col.fj40.genre': ['Châssis court', 'Short wheelbase', 'Chasis corto'],
+  'col.fj43.genre': ['Châssis moyen', 'Medium wheelbase', 'Chasis medio'],
+  'col.fj40.prix': ['À partir de 89 000 €', 'From €89,000', 'Desde 89.000 €'],
+  'col.fj43.prix': ['Prix sur demande', 'Price on request', 'Precio a consultar'],
+  'col.lr.prix': ['Bientôt', 'Coming soon', 'Próximamente'],
+  'col.moteur': ['Moteur', 'Engine', 'Motor'],
+  'col.moteur.v': ['2F 4,2 L · V8 5,0 L en option', '2F 4.2 L · optional 5.0 L V8', '2F 4,2 L · V8 5,0 L opcional'],
+  'col.empattement': ['Empattement', 'Wheelbase', 'Batalla'],
+  'col.fj40.emp': ['2 285 mm', '2,285 mm', '2.285 mm'],
+  'col.fj43.emp': ['2 430 mm', '2,430 mm', '2.430 mm'],
+  'col.longueur': ['Longueur', 'Length', 'Longitud'],
+  'col.fj40.long': ['3 840 mm', '3,840 mm', '3.840 mm'],
+  'col.fj43.long': ['4 215 mm', '4,215 mm', '4.215 mm'],
+  'col.toit': ['Toit', 'Roof', 'Techo'],
+  'col.toit.v': ['Hard top ou soft top', 'Hard top or soft top', 'Hard top o soft top'],
   'lr.texte': [
     'Une seconde gamme de restaurations, consacrée aux Land Rover classiques, est en préparation.',
     'A second line of restorations, dedicated to classic Land Rovers, is in preparation.',
@@ -855,6 +937,13 @@ for (const a of document.querySelectorAll('#menu a')) a.addEventListener('click'
 // FORMULAIRE DE DEVIS (démonstration : rien n'est envoyé)
 // ─────────────────────────────────────────────────────────────
 const formulaire = document.getElementById('formulaire');
+// La collection : un clic sur une bande ouvre ce modèle
+for (const m of document.querySelectorAll('.modele')) m.querySelector('.onglet').addEventListener('click', () => {
+  for (const x of document.querySelectorAll('.modele')) {
+    x.classList.toggle('actif', x === m);
+    x.querySelector('.onglet').setAttribute('aria-expanded', x === m ? 'true' : 'false');
+  }
+});
 for (const a of document.querySelectorAll('[data-vehicule]'))
   a.addEventListener('click', () => { document.getElementById('vehicule').value = a.dataset.vehicule; });
 

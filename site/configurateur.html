@@ -132,7 +132,7 @@
       <div class="langues" id="langues"></div>
     </div>
     <small data-t>Configurateur</small>
-    <h1>Land Cruiser <em>FJ40</em></h1>
+    <h1>Land Cruiser <em id="nom-modele">FJ40</em></h1>
   </div>
   <div class="ambiances" id="ambiances"></div>
 </header>
@@ -153,7 +153,7 @@
 
 <div id="fenetre">
   <div class="boite">
-    <h3 data-t>Votre FJ40</h3>
+    <h3 data-t>Votre Land Cruiser</h3>
     <p data-t>Récapitulatif de votre configuration.</p>
     <ul id="recap"></ul>
     <div class="boutons">
@@ -185,11 +185,17 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 // ─────────────────────────────────────────────────────────────
 const PRIX_DE_BASE = 89000;  // véhicule sans aucune option (décision de Mathis)
 const STYLE_CUIR_PRET = true;
-const CHOIX_UNIQUES = ['moteur', 'carrosserie', 'toit_type', 'toit', 'bache', 'calandre', 'jantes_type', 'jantes', 'pneus', 'pare_chocs', 'sieges', 'cuir', 'cuir_cotes', 'fil', 'cuir_style'];
+const CHOIX_UNIQUES = ['modele', 'moteur', 'carrosserie', 'toit_type', 'toit', 'bache', 'calandre', 'jantes_type', 'jantes', 'pneus', 'pare_chocs', 'sieges', 'cuir', 'cuir_cotes', 'fil', 'cuir_style'];
 const actifs = () => CHOIX_UNIQUES.filter(cle => (!CATALOGUE[cle].si || CATALOGUE[cle].si(etat)) && CATALOGUE[cle].choix.some(c => c.id === etat[cle]));
-const FICHIER_3D = 'modeles/fj40.glb'; // le fichier fourni par le modélisateur
+// Un fichier 3D par modèle. FJ43 = FJ40 allongé par outils/fj43.py (empattement +145 mm, porte-à-faux arrière +230 mm)
+const FICHIERS_3D = { fj40: 'modeles/fj40.glb', fj43: 'modeles/fj43.glb' };
 
 const CATALOGUE = {
+  // Cotes Toyota (toyota-global.com) : FJ40 empattement 2 285 mm / longueur 3 840 mm ; FJ43 2 430 mm / 4 215 mm.
+  modele: { titre: 'Modèle', type: 'liste', choix: [
+    { id: 'fj40', nom: 'FJ40 · châssis court (empattement 2 285 mm)', prix: 0 },
+    { id: 'fj43', nom: 'FJ43 · châssis moyen (empattement 2 430 mm)', prix: null },  // supplément à fixer par Mathis
+  ]},
   moteur: { titre: 'Moteur', type: 'liste', choix: [
     { id: 'origine', nom: 'Moteur d\'origine 2F 6 cylindres 4,2 L', prix: 0 },
     { id: 'coyote', nom: 'V8 Ford Coyote 5,0 L', prix: 15000 },
@@ -355,6 +361,7 @@ const TRAD = {
   'Copier le lien de cette configuration': ['Copy the link to this configuration', 'Copiar el enlace de esta configuración'],
   'Copier le récapitulatif de la configuration': ['Copy the configuration summary', 'Copiar el resumen de la configuración'],
   'Votre FJ40': ['Your FJ40', 'Su FJ40'],
+  'Votre Land Cruiser': ['Your Land Cruiser', 'Su Land Cruiser'],
   'Récapitulatif de votre configuration.': ['Summary of your configuration.', 'Resumen de su configuración.'],
   'Modifier': ['Edit', 'Modificar'],
   'Envoyer la demande': ['Send the request', 'Enviar la solicitud'],
@@ -390,6 +397,9 @@ const TRAD = {
   'Copie impossible sur cet appareil': ['Copying is not possible on this device', 'No se puede copiar en este dispositivo'],
   // titres des groupes
   'Moteur': ['Engine', 'Motor'],
+  'Modèle': ['Model', 'Modelo'],
+  'FJ40 · châssis court (empattement 2 285 mm)': ['FJ40 · short wheelbase (2,285 mm)', 'FJ40 · chasis corto (batalla 2.285 mm)'],
+  'FJ43 · châssis moyen (empattement 2 430 mm)': ['FJ43 · medium wheelbase (2,430 mm)', 'FJ43 · chasis medio (batalla 2.430 mm)'],
   'Carrosserie': ['Body color', 'Carrocería'],
   'Toit': ['Roof', 'Techo'],
   'Couleur du hard top': ['Hard top color', 'Color del hard top'],
@@ -488,7 +498,7 @@ const VUES = {
 // ─────────────────────────────────────────────────────────────
 // ÉTAT (lu depuis le lien partagé s'il y en a un)
 // ─────────────────────────────────────────────────────────────
-const etat = { moteur: 'origine', carrosserie: 'blanc', toit_type: 'sans', toit: 'assorti', bache: 'noir', calandre: 'blanc', jantes_type: 'origine', jantes: 'blanc', pneus: 'standard', sieges: 'banquette', cuir: 'caramel', cuir_cotes: 'identique', fil: 'creme', cuir_style: 'losange', pare_chocs: 'noir', accessoires: new Set(), equipements: new Set() };
+const etat = { modele: 'fj40', moteur: 'origine', carrosserie: 'blanc', toit_type: 'sans', toit: 'assorti', bache: 'noir', calandre: 'blanc', jantes_type: 'origine', jantes: 'blanc', pneus: 'standard', sieges: 'banquette', cuir: 'caramel', cuir_cotes: 'identique', fil: 'creme', cuir_style: 'losange', pare_chocs: 'noir', accessoires: new Set(), equipements: new Set() };
 const CASES = ['accessoires', 'equipements'];
 (function lireLien() {
   const p = new URLSearchParams(location.hash.slice(1));
@@ -912,21 +922,34 @@ function installer(objet, source) {
 const loader = new GLTFLoader();
 const draco = new DRACOLoader(); draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/');
 loader.setDRACOLoader(draco);
-loader.load(FICHIER_3D,
-  gltf => {
-    const obj = gltf.scene;
-    // Recentrage automatique : roues posées au sol, véhicule centré
-    // le hard top posé au sol ne compte pas dans le centrage du véhicule
-    const sol = obj.getObjectByName('toit_hardtop_sol'), parentSol = sol?.parent;
-    if (sol) parentSol.remove(sol);
-    const b = new THREE.Box3().setFromObject(obj), c = b.getCenter(new THREE.Vector3());
-    if (sol) parentSol.add(sol);
-    obj.position.x -= c.x; obj.position.z -= c.z; obj.position.y -= b.min.y;
-    installer(obj, '');
-  },
-  undefined,
-  () => installer(construireFJ40(), 'Modèle provisoire — en attente du fichier 3D définitif')
-);
+function chargerModele(url, ok, progression, echec) { loader.load(url, ok, progression, echec); }
+let modeleCharge = null;
+function chargerVehicule(id) {
+  modeleCharge = id;
+  document.getElementById('chargement').classList.remove('cache');
+  chargerModele(FICHIERS_3D[id],
+    gltf => {
+      const obj = gltf.scene;
+      // Recentrage automatique : roues posées au sol, véhicule centré
+      // le hard top posé au sol ne compte pas dans le centrage du véhicule
+      const sol = obj.getObjectByName('toit_hardtop_sol'), parentSol = sol?.parent;
+      if (sol) parentSol.remove(sol);
+      const b = new THREE.Box3().setFromObject(obj), c = b.getCenter(new THREE.Vector3());
+      if (sol) parentSol.add(sol);
+      obj.position.x -= c.x; obj.position.z -= c.z; obj.position.y -= b.min.y;
+      if (vehicule) {   // changement de modèle : on retire l'ancien
+        scene.remove(vehicule);
+        vehicule.traverse(o => o.geometry?.dispose());
+        options = {}; pneuFlanc = null;
+        for (const cle of Object.keys(variantes)) variantes[cle] = {};
+      }
+      installer(obj, '');
+    },
+    undefined,
+    () => { if (!vehicule) installer(construireFJ40(), 'Modèle provisoire — en attente du fichier 3D définitif'); else document.getElementById('chargement').classList.add('cache'); }
+  );
+}
+chargerVehicule(etat.modele);
 
 // ─────────────────────────────────────────────────────────────
 // APPLICATION DES CHOIX
@@ -938,6 +961,8 @@ function viser(nom, hex, immediat) {
   cibles[nom] = col;
 }
 function appliquer(immediat = false) {
+  if (vehiculeCharge && modeleCharge && etat.modele !== modeleCharge) { chargerVehicule(etat.modele); return; }
+  document.getElementById('nom-modele').textContent = etat.modele.toUpperCase();
   const carr = trouver('carrosserie'), coul = carr.hex;
   viser('Carrosserie', coul, immediat);
   for (const m of [materiaux.Carrosserie, materiaux.Toit]) {  // peinture métallisée : reflets plus marqués
@@ -977,7 +1002,7 @@ function appliquer(immediat = false) {
   let total = PRIX_DE_BASE;
   for (const cle of actifs()) total += trouver(cle).prix;
   for (const cle of CASES) for (const id of etat[cle]) { const c = trouver(cle, id); if (c && permis(c)) total += c.prix ?? 0; }
-  const surDevis = CASES.some(cle => [...etat[cle]].some(id => trouver(cle, id)?.prix === null));
+  const surDevis = actifs().some(cle => trouver(cle).prix === null) || CASES.some(cle => [...etat[cle]].some(id => trouver(cle, id)?.prix === null));
   document.getElementById('total').innerHTML = euros(total) +
     (surDevis ? '<small style="display:block;font:500 12px Manrope,sans-serif;color:var(--doux);text-align:right">' + t('+ options sur devis') + '</small>' : '');
   etat.total = total;
@@ -1090,6 +1115,8 @@ for (const [id, v] of Object.entries(VUES)) {
     controles.autoRotate = false;
     const vers = new THREE.Vector3(...v.pos);
     let cible = new THREE.Vector3(...(v.cible ?? CIBLE_EXT));
+    // FJ43 : 375 mm plus long à l'arrière, recentré → l'habitacle est 18,75 cm plus en avant que sur le FJ40
+    if (v.interieur && modeleCharge === 'fj43') { vers.x += 0.1875; cible.x += 0.1875; }
     // à l'intérieur, la cible est juste devant les yeux : tourner la souris = tourner la tête
     if (v.interieur) cible = vers.clone().add(cible.sub(vers).normalize().multiplyScalar(0.25));
     controles.minDistance = 0.05; controles.maxDistance = 12; controles.maxPolarAngle = Math.PI * 0.9;
