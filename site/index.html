@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FJ40 Restomod</title>
+<link rel="icon" type="image/png" href="logos/site/rond-64.png">
+<link rel="apple-touch-icon" href="logos/site/rond-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Manrope:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Cinzel:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* Mise en page : grandes images pleine largeur entrecoupées de sections éditoriales sur fond nuit,
+     comme un catalogue d'atelier ; l'or ne sert qu'aux accents. Charte prolongée du configurateur. */
+  :root {
+    color-scheme: dark;
+    --nuit: #0b0b0c;        /* fond */
+    --ardoise: #141415;     /* surfaces */
+    --ivoire: #f2efe9;      /* texte */
+    --pierre: #9a968e;      /* texte secondaire */
+    --or: #c8a46a;          /* accent */
+    --filet: rgba(242, 239, 233, .11);
+    --voile: rgba(11, 11, 12, .82);
+    --titre: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+    --texte: Manrope, "Helvetica Neue", Arial, system-ui, sans-serif;
+    --fiche: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    --marge: clamp(16px, 5vw, 72px);
+    --large: 1320px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+  body { margin: 0; background: var(--nuit); color: var(--ivoire); font: 400 16px/1.65 var(--texte); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 1.5px solid var(--or); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+
+  .cadre { width: 100%; max-width: var(--large); margin-inline: auto; padding-inline: var(--marge); }
+  body { counter-reset: chapitre; }
+  .chapitre { counter-increment: chapitre; }
+  .chapitre .sur.titre-chapitre::before { content: counter(chapitre, decimal-leading-zero); display: inline-block; margin-right: 14px; padding-right: 14px; border-right: 1px solid rgba(200, 164, 106, .45); font-family: var(--fiche); letter-spacing: .1em; }
+  .sur { font: 500 12px/1.4 var(--texte); letter-spacing: .32em; text-transform: uppercase; color: var(--or); margin: 0 0 18px; }
+  h1, h2, h3 { font-family: var(--titre); font-weight: 500; margin: 0; text-wrap: balance; letter-spacing: .005em; }
+  h2 { font-size: clamp(38px, 5.4vw, 68px); line-height: 1.02; }
+  h2 em, h1 em { font-style: italic; color: var(--or); }
+  p { margin: 0; }
+  .doux { color: var(--pierre); }
+  .section { padding-block: clamp(80px, 11vw, 150px); }
+
+  /* Boutons */
+  .bouton { display: inline-flex; align-items: center; gap: 12px; padding: 16px 26px; border-radius: 999px; font-size: 14px; font-weight: 600; letter-spacing: .02em; text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: background .25s, color .25s, border-color .25s; }
+  .bouton.plein { background: var(--ivoire); color: var(--nuit); }
+  .bouton.plein:hover { background: var(--or); }
+  .bouton.trait { border-color: rgba(242, 239, 233, .35); color: var(--ivoire); background: none; }
+  .bouton.trait:hover { border-color: var(--ivoire); }
+  .bouton .fleche { transition: transform .25s; }
+  .bouton:hover .fleche { transform: translateX(4px); }
+
+  /* En-tête */
+  .entete { position: fixed; inset: 0 0 auto; z-index: 20; padding-top: env(safe-area-inset-top, 0px); transition: background .35s, border-color .35s; border-bottom: 1px solid transparent; }
+  .entete.plein { background: var(--voile); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-color: var(--filet); }
+  .entete .cadre { display: flex; align-items: center; gap: 28px; height: var(--haut-entete, 108px); }
+  /* Logo officiel en haut à gauche */
+  .marque { display: block; flex: none; line-height: 0; }
+  .marque img { display: block; height: 88px; width: auto; }
+  .logo-pied img { display: block; width: 240px; max-width: 100%; height: auto; }
+  .menu { display: flex; gap: 30px; margin-left: auto; }
+  .menu a { font-size: 13px; letter-spacing: .06em; text-decoration: none; color: rgba(242, 239, 233, .78); transition: color .2s; }
+  .menu a:hover { color: var(--ivoire); }
+  .langues { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--filet); border-radius: 999px; }
+  .langues button { background: none; border: 0; padding: 6px 10px; border-radius: 999px; font: 500 12px/1 var(--fiche); letter-spacing: .08em; color: var(--pierre); cursor: pointer; }
+  @media (pointer: coarse) { .langues button { min-width: 44px; min-height: 44px; padding: 0 10px; } }
+  @media (hover: none) { .galerie .etiquette em { opacity: 1; transform: none; } }
+  .progression { position: fixed; top: 0; left: 0; right: 0; height: 2px; background: var(--or); transform-origin: 0 50%; transform: scaleX(0); z-index: 60; pointer-events: none; }
+  .langues button[aria-pressed="true"] { background: var(--ivoire); color: var(--nuit); }
+  .entete .bouton { padding: 11px 20px; font-size: 13px; }
+  .burger { display: none; background: none; border: 1px solid var(--filet); border-radius: 999px; padding: 9px 16px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+
+  /* Accueil */
+  .accueil { position: relative; min-height: max(100svh, 660px); display: flex; align-items: flex-end; overflow: hidden; }
+  .accueil > img { position: absolute; top: 0; bottom: 0; right: 0; width: 56%; height: 100%; object-fit: cover; object-position: 50% 62%; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 34%); mask-image: linear-gradient(90deg, transparent 0, #000 34%); animation: approche 2.4s cubic-bezier(.2, .7, .2, 1) both; }
+  .accueil::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(11,11,12,.6) 0%, rgba(11,11,12,.25) 32%, rgba(11,11,12,0) 50%), linear-gradient(0deg, var(--nuit) 0%, rgba(11,11,12,0) 26%); }
+  .accueil .cadre { position: relative; z-index: 1; padding-block: 140px clamp(56px, 8vw, 110px); }
+  .accueil h1 { font-size: clamp(56px, 8.6vw, 148px); line-height: .9; max-width: 10ch; animation: monte 1.2s .2s cubic-bezier(.2, .7, .2, 1) both; }
+  .accueil .texte { max-width: 44ch; margin-top: 30px; font-size: 17px; color: rgba(242, 239, 233, .82); animation: monte 1.2s .4s cubic-bezier(.2, .7, .2, 1) both; }
+  .accueil .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; animation: monte 1.2s .55s cubic-bezier(.2, .7, .2, 1) both; }
+  .legende { font: 400 12px/1.4 var(--fiche); letter-spacing: .06em; color: var(--pierre); }
+  .accueil .legende { position: absolute; right: var(--marge); bottom: 28px; z-index: 1; }
+  .defiler { position: absolute; left: 50%; bottom: 26px; z-index: 1; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; font: 500 12px/1 var(--texte); letter-spacing: .3em; text-transform: uppercase; color: var(--pierre); text-decoration: none; }
+  .defiler::after { content: ""; width: 1px; height: 42px; background: linear-gradient(var(--or), transparent); animation: defile 2.2s ease-in-out infinite; transform-origin: top; }
+  @keyframes defile { 0% { transform: scaleY(0); } 45% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+  @keyframes approche { from { transform: scale(1.06); opacity: .4; } to { transform: none; opacity: 1; } }
+  @keyframes monte { from { transform: translateY(18px); opacity: .01; } to { transform: none; opacity: 1; } }
+
+  /* Méthode */
+  .methode .cadre { display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(32px, 7vw, 110px); align-items: end; }
+  .methode h2 { font-size: clamp(32px, 4.2vw, 54px); line-height: 1.1; }
+  .methode p { font-size: 17px; max-width: 46ch; }
+
+  /* Véhicules */
+  .entete-section { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: clamp(40px, 6vw, 72px); flex-wrap: wrap; }
+  .vehicules .grille { display: grid; grid-template-columns: 1.7fr 1fr; gap: 20px; align-items: stretch; }
+  .carte { background: var(--ardoise); border: 1px solid var(--filet); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+  .carte .image { aspect-ratio: 16 / 8.2; overflow: hidden; background: #0e0e0f; }
+  .carte .image img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
+  .carte:hover .image img { transform: scale(1.03); }
+  .carte .corps { padding: clamp(24px, 3.4vw, 44px); display: flex; flex-direction: column; gap: 22px; flex: 1; }
+  .carte h3 { font-size: clamp(34px, 3.6vw, 48px); line-height: 1; }
+  .etat { display: inline-flex; align-items: center; gap: 10px; font: 500 12px/1 var(--fiche); letter-spacing: .1em; text-transform: uppercase; color: var(--or); }
+  .etat::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .fiche { margin: 0; border-top: 1px solid var(--filet); }
+  .fiche div { display: grid; grid-template-columns: 9.5em 1fr; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--filet); font-size: 14px; }
+  .fiche dt { font: 400 12px/1.9 var(--fiche); letter-spacing: .1em; text-transform: uppercase; color: var(--pierre); }
+  .fiche dd { margin: 0; }
+  .carte .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; }
+  .bientot .corps { justify-content: space-between; }
+  .bientot .filigrane { font: italic 400 clamp(64px, 8vw, 112px)/.9 var(--titre); color: rgba(242, 239, 233, .07); margin: 8px 0 0 -4px; user-select: none; }
+
+  /* Bandeau configurateur */
+  .bandeau { position: relative; overflow: hidden; display: flex; align-items: center; min-height: max(41vw, 600px); background: #050506; }
+  .bandeau > img { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 74%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; -webkit-mask-image: linear-gradient(270deg, transparent 0, rgba(0,0,0,.35) 22%, #000 52%), linear-gradient(0deg, transparent 0, #000 16%, #000 84%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(270deg, transparent 0, rgba(0,0,0,.35) 22%, #000 52%), linear-gradient(0deg, transparent 0, #000 16%, #000 84%, transparent 100%); mask-composite: intersect; }
+  .bandeau::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, var(--nuit) 0%, rgba(11,11,12,0) 18%), linear-gradient(180deg, var(--nuit) 0%, rgba(11,11,12,0) 14%), linear-gradient(270deg, rgba(5,5,6,.9) 0%, rgba(5,5,6,.7) 34%, rgba(5,5,6,.35) 52%, rgba(5,5,6,.1) 66%, rgba(5,5,6,0) 78%); }
+  .bandeau .cadre { position: relative; z-index: 2; display: flex; justify-content: flex-end; padding-block: 80px; }
+  .bandeau .contenu { max-width: 500px; display: flex; flex-direction: column; gap: 26px; }
+  .bandeau p { font-size: 17px; color: rgba(242, 239, 233, .9); }
+  .bandeau .contenu { text-shadow: 0 1px 18px rgba(0,0,0,.6); }
+  @media (max-width: 1400px) { .bandeau > img { width: 62%; } }
+  .puces { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+  .puces li { padding: 8px 14px; border: 1px solid var(--filet); border-radius: 999px; font-size: 13px; color: rgba(242, 239, 233, .85); background: rgba(11,11,12,.85); text-shadow: none; }
+
+  /* Savoir-faire */
+  .etapes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 clamp(24px, 4vw, 56px); list-style: none; margin: 0; padding: 0; counter-reset: etape; }
+  .etapes li { border-top: 1px solid var(--filet); padding-block: 26px 44px; counter-increment: etape; min-width: 0; }
+  .etapes li::before { content: counter(etape, decimal-leading-zero); display: block; font: 400 12px/1 var(--fiche); color: var(--or); letter-spacing: .1em; margin-bottom: 22px; }
+  .etapes h3 { font-size: 27px; line-height: 1.1; margin-bottom: 12px; }
+  .etapes p { font-size: 15px; color: var(--pierre); max-width: 34ch; }
+
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 7vw, 110px); align-items: center; }
+  .duo figure { margin: 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .duo figure img { width: 100%; object-fit: cover; border-radius: 3px; }
+  .duo .texte { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+  .duo .texte > p { font-size: 17px; max-width: 46ch; color: rgba(242, 239, 233, .82); }
+  .cuir figure { max-width: 560px; }
+  .cuir figure img { aspect-ratio: 4 / 5; }
+  .meca figure img { aspect-ratio: 4 / 3; }
+  .points { list-style: none; margin: 0; padding: 0; }
+  .points li { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 20px 0; border-top: 1px solid var(--filet); }
+  .points li:last-child { border-bottom: 1px solid var(--filet); }
+  .points strong { font: 500 24px/1.15 var(--titre); }
+  .points span { font-size: 15px; color: var(--pierre); }
+
+  /* Réalisations */
+  .galerie { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: clamp(220px, 26vw, 380px); gap: 12px; }
+  .galerie button { position: relative; padding: 0; border: 0; background: #0e0e0f; border-radius: 3px; overflow: hidden; cursor: zoom-in; min-width: 0; }
+  .galerie button.large { grid-column: span 2; }
+  .galerie img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s cubic-bezier(.2, .7, .2, 1), opacity .4s; }
+  .galerie button:hover img { transform: scale(1.04); }
+  .galerie .etiquette { position: absolute; left: 12px; bottom: 12px; right: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; }
+  .galerie .etiquette span { font: 500 12px/1 var(--fiche); letter-spacing: .1em; text-transform: uppercase; padding: 6px 8px; border-radius: 2px; background: rgba(11,11,12,.72); color: var(--or); }
+  .galerie .etiquette em { font: 400 13px/1.35 var(--texte); font-style: normal; color: var(--ivoire); text-shadow: 0 1px 8px rgba(0,0,0,.8); opacity: 0; transform: translateY(6px); transition: .3s; }
+  .galerie button:hover .etiquette em, .galerie button:focus-visible .etiquette em { opacity: 1; transform: none; }
+
+  dialog { border: 0; padding: 0; background: transparent; color: var(--ivoire); max-width: min(1100px, calc(100vw - 32px)); max-height: calc(100vh - 32px); }
+  dialog::backdrop { background: rgba(5,5,6,.9); backdrop-filter: blur(6px); }
+  dialog figure { margin: 0; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+  dialog img { max-height: calc(100vh - 120px); width: auto; border-radius: 3px; }
+  dialog figcaption { font-size: 14px; color: var(--pierre); text-align: center; }
+  dialog .fermer { position: fixed; top: calc(16px + env(safe-area-inset-top, 0px)); right: 16px; background: var(--ivoire); color: var(--nuit); border: 0; border-radius: 999px; padding: 10px 18px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+  /* Contact */
+  .contact .cadre { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(40px, 7vw, 110px); align-items: start; }
+  .contact .intro { display: flex; flex-direction: column; gap: 26px; position: sticky; top: 120px; }
+  .contact .intro p { font-size: 17px; max-width: 42ch; color: rgba(242, 239, 233, .82); }
+  .note-demo { display: flex; gap: 12px; align-items: flex-start; font-size: 13px; color: var(--pierre); padding: 14px 16px; border: 1px dashed rgba(200, 164, 106, .45); border-radius: 3px; max-width: 46ch; }
+  .note-demo::before { content: "i"; flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--or); color: var(--or); display: grid; place-items: center; font: 500 11px/1 var(--fiche); margin-top: 1px; }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 20px; }
+  .champ { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .champ.entier { grid-column: 1 / -1; }
+  label { font: 400 12px/1.4 var(--fiche); letter-spacing: .1em; text-transform: uppercase; color: var(--pierre); }
+  input, select, textarea { width: 100%; background: transparent; border: 0; border-bottom: 1px solid rgba(242, 239, 233, .25); border-radius: 0; padding: 10px 0 12px; font-size: 16px; transition: border-color .2s; }
+  select { appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239a968e' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 4px center; padding-right: 28px; }
+  select option { background: var(--ardoise); color: var(--ivoire); }
+  textarea { resize: vertical; min-height: 120px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--or); }
+  input::placeholder, textarea::placeholder { color: rgba(154, 150, 142, .6); }
+  .configuration { grid-column: 1 / -1; border: 1px solid var(--filet); background: var(--ardoise); border-radius: 3px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .configuration .haut { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .configuration button { background: none; border: 0; color: var(--pierre); font-size: 13px; text-decoration: underline; cursor: pointer; }
+  .configuration pre { margin: 0; font: 400 13px/1.7 var(--fiche); white-space: pre-wrap; color: rgba(242, 239, 233, .85); max-height: 240px; overflow: auto; }
+  .accord { grid-column: 1 / -1; display: flex; gap: 12px; align-items: flex-start; font: 400 14px/1.55 var(--texte); letter-spacing: 0; text-transform: none; color: var(--pierre); cursor: pointer; }
+  .accord input { width: 18px; height: 18px; flex: none; margin: 2px 0 0; accent-color: var(--or); padding: 0; }
+  .envoi { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+  .merci { border-left: 2px solid var(--or); padding: 4px 0 4px 16px; font-size: 15px; max-width: 52ch; }
+
+  /* Configurateur ouvert par-dessus la page (version en ligne) */
+  .superpose { position: fixed; inset: 0; z-index: 50; background: #0c0c0d; display: grid; place-items: center; }
+  .superpose p { font: 500 12px/1 var(--texte); letter-spacing: .3em; text-transform: uppercase; color: var(--pierre); }
+  .superpose iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+
+  /* Pied de page */
+  footer { border-top: 1px solid var(--filet); padding-block: 56px calc(40px + env(safe-area-inset-bottom, 0px)); }
+  footer .cadre { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 40px; align-items: start; }
+  footer nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; font-size: 14px; }
+  footer nav a { text-decoration: none; color: var(--pierre); }
+  footer nav a:hover { color: var(--ivoire); }
+  footer .bas { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-top: 28px; border-top: 1px solid var(--filet); font-size: 12px; color: var(--pierre); }
+  footer .bas p { max-width: 70ch; }
+
+  @media (max-width: 1080px) {
+    :root { --haut-entete: 80px; }
+    .marque img { height: 60px; }
+    .menu { display: none; }
+    .burger { display: inline-flex; margin-left: auto; }
+    .entete.ouvert { background: var(--nuit); }
+    .entete.ouvert .menu { display: flex; flex-direction: column; gap: 0; position: absolute; top: calc(var(--haut-entete, 108px) + env(safe-area-inset-top, 0px)); left: 0; right: 0; background: var(--nuit); border-bottom: 1px solid var(--filet); padding: 8px var(--marge) 24px; }
+    .entete.ouvert .menu a { padding: 16px 0; font-size: 16px; border-bottom: 1px solid var(--filet); }
+    .etapes { grid-template-columns: repeat(2, 1fr); }
+    .accueil { min-height: 0; flex-direction: column; align-items: stretch; }
+    .accueil > img { position: relative; top: auto; bottom: auto; width: 100%; height: auto; aspect-ratio: 5 / 4; object-position: 50% 64%; -webkit-mask-image: none; mask-image: none; margin-top: calc(var(--haut-entete, 108px) + env(safe-area-inset-top, 0px)); }
+    .accueil::after { background: linear-gradient(0deg, var(--nuit) 0%, rgba(11,11,12,0) 20%); bottom: auto; top: 0; height: calc(var(--haut-entete, 108px) + env(safe-area-inset-top, 0px) + 80vw); }
+    .accueil .cadre { padding-block: 0 64px; }
+    .accueil .legende { display: none; }
+    .defiler { display: none; }
+    /* bandeau du configurateur : image au-dessus, texte en dessous (plus de chevauchement) */
+    .bandeau { flex-direction: column; align-items: stretch; min-height: 0; }
+    .bandeau > img { position: relative; top: auto; transform: none; width: 100%; height: auto; aspect-ratio: 16 / 10; -webkit-mask-image: linear-gradient(0deg, transparent 0, rgba(0,0,0,.5) 18%, #000 42%); -webkit-mask-composite: source-over; mask-image: linear-gradient(0deg, transparent 0, rgba(0,0,0,.5) 18%, #000 42%); mask-composite: add; }
+    .bandeau::after { display: none; }
+    .bandeau .cadre { padding-block: 0; margin-top: -48px; justify-content: flex-start; }
+  }
+  @media (max-width: 860px) {
+    .entete .bouton { display: none; }
+    .methode .cadre, .contact .cadre, .duo, .vehicules .grille { grid-template-columns: 1fr; }
+    .meca figure { order: -1; }
+    .contact .intro { position: static; }
+    .bandeau { flex-direction: column; align-items: stretch; min-height: 0; }
+    .bandeau > img { position: relative; top: auto; transform: none; width: 100%; height: auto; aspect-ratio: 16 / 10; -webkit-mask-image: none; mask-image: none; }
+    .bandeau::after { display: none; }
+    .bandeau .cadre { padding-block: 40px 0; }
+    .galerie { grid-template-columns: 1fr 1fr; grid-auto-rows: 200px; gap: 8px; }
+    .galerie .etiquette em { display: none; }
+    footer .cadre { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .marque img { height: 52px; }
+    .entete .cadre { gap: 10px; }
+    .langues button { padding: 6px 7px; }
+    .burger { font-size: 0; width: 40px; height: 36px; padding: 0; justify-content: center; align-items: center; }
+    .burger::before { content: ""; width: 16px; height: 1.5px; background: currentColor; box-shadow: 0 -5px 0 currentColor, 0 5px 0 currentColor; }
+    .etapes { grid-template-columns: 1fr; }
+    .etapes li { padding-bottom: 30px; }
+    form { grid-template-columns: 1fr; }
+    .fiche div { grid-template-columns: 1fr; gap: 2px; }
+  }
+  .anim .apparait { opacity: 0; transform: translateY(28px); transition: opacity .9s cubic-bezier(.2, .7, .2, 1), transform .9s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--delai, 0s); }
+  .anim .apparait.vu { opacity: 1; transform: none; }
+
+  /* Vitrine des réalisations */
+  .vitrine .duo-vitrine { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .realisation { position: relative; display: block; overflow: hidden; border-radius: 4px; aspect-ratio: 4 / 5; background: #0e0e0f; color: var(--ivoire); text-decoration: none; isolation: isolate; }
+  .realisation img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s cubic-bezier(.2, .7, .2, 1); z-index: -1; }
+  .realisation::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(8,8,9,.92) 0%, rgba(8,8,9,.55) 34%, rgba(8,8,9,0) 62%); }
+  .realisation:hover img { transform: scale(1.04); }
+  .realisation .infos { position: absolute; left: 0; right: 0; bottom: 0; padding: clamp(22px, 3vw, 40px); display: flex; flex-direction: column; gap: 14px; }
+  .realisation h3 { font-size: clamp(34px, 3.8vw, 54px); line-height: 1; }
+  .realisation .details { font-size: 14px; color: rgba(242, 239, 233, .8); max-width: 40ch; }
+  .realisation .lien { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--or); }
+  .realisation .lien .fleche { transition: transform .25s; }
+  .realisation:hover .lien .fleche { transform: translateX(4px); }
+  @media (max-width: 860px) { .vitrine .duo-vitrine { grid-template-columns: 1fr; } .realisation { aspect-ratio: 4 / 4.6; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .anim .apparait { opacity: 1; transform: none; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="entete" id="entete">
+  <div class="cadre">
+    <a class="marque" href="#accueil" aria-label="Cruiser Heritage"><img src="logos/site/ovale-480.webp" width="480" height="313" alt="Cruiser Heritage"></a>
+    <nav class="menu" id="menu">
+      <a href="#vehicules" data-i="nav.vehicules"></a>
+      <a href="#configurateur" data-i="nav.configurateur"></a>
+      <a href="#savoir-faire" data-i="nav.savoir"></a>
+      <a href="#vitrine" data-i="nav.realisations"></a>
+      <a href="#contact" data-i="nav.contact"></a>
+    </nav>
+    <div class="langues" id="langues" role="group" aria-label="Langue / Language / Idioma"></div>
+    <a class="bouton plein vers-configurateur" href="configurateur.html" data-i="nav.cta"></a>
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="menu" data-i="nav.menu"></button>
+  </div>
+</header>
+
+<div class="progression" aria-hidden="true"></div>
+<main>
+  <section class="accueil" id="accueil">
+    <img src="photos-reelles/emeraude-avant-1600.webp" srcset="photos-reelles/emeraude-avant-800.webp 800w, photos-reelles/emeraude-avant-1600.webp 1600w" sizes="(max-width: 1080px) 100vw, 56vw" width="1680" height="2400" alt="Toyota Land Cruiser FJ40" fetchpriority="high">
+    <div class="cadre">
+      <p class="sur" data-i="hero.sur"></p>
+      <h1 data-i="hero.titre"></h1>
+      <p class="texte" data-i="hero.texte"></p>
+      <div class="actions">
+        <a class="bouton plein vers-configurateur" href="configurateur.html"><span data-i="hero.cta1"></span><span class="fleche" aria-hidden="true">→</span></a>
+        <a class="bouton trait" href="#contact" data-i="hero.cta2"></a>
+      </div>
+    </div>
+    <p class="legende" data-i="hero.legende"></p>
+    <a class="defiler" href="#vitrine" data-i="defiler"></a>
+  </section>
+
+  <section class="methode section">
+    <div class="cadre">
+      <h2 class="apparait" data-i="intro.titre"></h2>
+      <p class="doux apparait" style="--delai:.1s" data-i="intro.texte"></p>
+    </div>
+  </section>
+
+  <section class="vitrine section chapitre" id="vitrine" style="padding-top:0">
+    <div class="cadre">
+      <div class="entete-section">
+        <div>
+          <p class="sur titre-chapitre apparait" data-i="vit.sur"></p>
+          <h2 class="apparait" data-i="vit.titre"></h2>
+        </div>
+        <p class="doux apparait" style="max-width:40ch" data-i="vit.texte"></p>
+      </div>
+      <div class="duo-vitrine">
+        <a class="realisation vers-configurateur apparait" href="configurateur.html" data-preset="carrosserie=emeraude&amp;toit_type=bache&amp;bache=sable&amp;calandre=blanc&amp;jantes_type=origine&amp;jantes=noir&amp;pare_chocs=chrome&amp;accessoires=treuil">
+          <img src="photos-reelles/emeraude-arriere-1600.webp" srcset="photos-reelles/emeraude-arriere-800.webp 800w, photos-reelles/emeraude-arriere-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 50vw" width="1200" height="1600" alt="" data-i-alt="alt.emeraude" loading="lazy">
+          <div class="infos">
+            <span class="etat" data-i="vit.photo"></span>
+            <h3>Vert <em style="color:var(--or)">Émeraude</em></h3>
+            <p class="details" data-i="vit.em.details"></p>
+            <span class="lien"><span data-i="vit.voir"></span><span class="fleche" aria-hidden="true">→</span></span>
+          </div>
+        </a>
+        <a class="realisation vers-configurateur apparait" style="--delai:.12s" href="configurateur.html" data-preset="carrosserie=cadet&amp;toit_type=rigide&amp;toit=assorti&amp;calandre=noir&amp;jantes_type=black_rhino&amp;pneus=bfg&amp;sieges=baquets&amp;cuir=cognac&amp;cuir_style=losange&amp;pare_chocs=noir&amp;accessoires=treuil,longue_portee,console&amp;equipements=ome">
+          <img src="photos-reelles/cadet-cote-1600.webp" srcset="photos-reelles/cadet-cote-800.webp 800w, photos-reelles/cadet-cote-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 50vw" width="1200" height="1600" alt="" data-i-alt="alt.cadet" loading="lazy" style="object-position:50% 60%">
+          <div class="infos">
+            <span class="etat" data-i="vit.photo"></span>
+            <h3>Cadet <em style="color:var(--or)">Blue</em></h3>
+            <p class="details" data-i="vit.cb.details"></p>
+            <span class="lien"><span data-i="vit.voir"></span><span class="fleche" aria-hidden="true">→</span></span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="vehicules section chapitre" id="vehicules" style="padding-top:0">
+    <div class="cadre">
+      <div class="entete-section">
+        <div>
+          <p class="sur titre-chapitre apparait" data-i="veh.sur"></p>
+          <h2 class="apparait" data-i="veh.titre"></h2>
+        </div>
+      </div>
+      <div class="grille">
+        <article class="carte apparait">
+          <div class="image"><img src="photos-reelles/cadet-profil-1600.webp" srcset="photos-reelles/cadet-profil-800.webp 800w, photos-reelles/cadet-profil-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 60vw" width="1200" height="1600" alt="Toyota Land Cruiser FJ40 Cadet Blue" loading="lazy" style="object-position:50% 56%"></div>
+          <div class="corps">
+            <span class="etat" data-i="fj.etat"></span>
+            <h3>Land Cruiser <em style="color:var(--or)">FJ40</em></h3>
+            <p class="doux" data-i="fj.texte"></p>
+            <dl class="fiche">
+              <div><dt data-i="fj.l1"></dt><dd data-i="fj.v1"></dd></div>
+              <div><dt data-i="fj.l2"></dt><dd data-i="fj.v2"></dd></div>
+              <div><dt data-i="fj.l3"></dt><dd data-i="fj.v3"></dd></div>
+              <div><dt data-i="fj.l4"></dt><dd data-i="fj.v4"></dd></div>
+            </dl>
+            <div class="actions">
+              <a class="bouton plein vers-configurateur" href="configurateur.html"><span data-i="fj.cta"></span><span class="fleche" aria-hidden="true">→</span></a>
+              <a class="bouton trait" href="#contact" data-vehicule="fj40" data-i="hero.cta2"></a>
+            </div>
+          </div>
+        </article>
+        <article class="carte bientot apparait" style="--delai:.12s">
+          <div class="corps">
+            <span class="etat" data-i="lr.etat"></span>
+            <div>
+              <h3>Land Rover</h3>
+              <p class="filigrane" aria-hidden="true">Series</p>
+            </div>
+            <p class="doux" data-i="lr.texte"></p>
+            <div class="actions">
+              <a class="bouton trait" href="#contact" data-vehicule="land-rover" data-i="lr.cta"></a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="bandeau chapitre" id="configurateur">
+    <img src="images/arriere-1600.webp" srcset="images/arriere-800.webp 800w, images/arriere-1600.webp 1600w" sizes="(max-width: 1080px) 100vw, 74vw" width="2400" height="1350" alt="" data-i-alt="alt.arriere" loading="lazy">
+    <div class="cadre">
+      <div class="contenu">
+        <p class="sur titre-chapitre" data-i="conf.sur"></p>
+        <h2 data-i="conf.titre"></h2>
+        <p data-i="conf.texte"></p>
+        <ul class="puces">
+          <li data-i="conf.c1"></li><li data-i="conf.c2"></li><li data-i="conf.c3"></li>
+          <li data-i="conf.c4"></li><li data-i="conf.c5"></li><li data-i="conf.c6"></li>
+        </ul>
+        <div><a class="bouton plein vers-configurateur" href="configurateur.html"><span data-i="conf.cta"></span><span class="fleche" aria-hidden="true">→</span></a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section chapitre" id="savoir-faire">
+    <div class="cadre">
+      <div class="entete-section">
+        <div>
+          <p class="sur titre-chapitre apparait" data-i="sf.sur"></p>
+          <h2 class="apparait" data-i="sf.titre"></h2>
+        </div>
+        <p class="doux" style="max-width:40ch" data-i="sf.texte"></p>
+      </div>
+      <ol class="etapes">
+        <li class="apparait" style="--delai:0.0s"><h3 data-i="e1.t"></h3><p data-i="e1.d"></p></li>
+        <li class="apparait" style="--delai:0.1s"><h3 data-i="e2.t"></h3><p data-i="e2.d"></p></li>
+        <li class="apparait" style="--delai:0.2s"><h3 data-i="e3.t"></h3><p data-i="e3.d"></p></li>
+        <li class="apparait" style="--delai:0.0s"><h3 data-i="e4.t"></h3><p data-i="e4.d"></p></li>
+        <li class="apparait" style="--delai:0.1s"><h3 data-i="e5.t"></h3><p data-i="e5.d"></p></li>
+        <li class="apparait" style="--delai:0.2s"><h3 data-i="e6.t"></h3><p data-i="e6.d"></p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section cuir" style="padding-top:0">
+    <div class="cadre duo">
+      <figure class="apparait">
+        <img src="photos-reelles/cadet-sieges-1600.webp" srcset="photos-reelles/cadet-sieges-800.webp 800w, photos-reelles/cadet-sieges-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 50vw" width="1200" height="1600" alt="" data-i-alt="alt.sieges" loading="lazy">
+        <figcaption class="legende" data-i="cuir.legende"></figcaption>
+      </figure>
+      <div class="texte">
+        <p class="sur" style="margin:0" data-i="cuir.sur"></p>
+        <h2 data-i="cuir.titre"></h2>
+        <p data-i="cuir.texte"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section meca" style="padding-top:0">
+    <div class="cadre duo">
+      <div class="texte">
+        <p class="sur" style="margin:0" data-i="meca.sur"></p>
+        <h2 data-i="meca.titre"></h2>
+        <ul class="points">
+          <li><strong data-i="m1.t"></strong><span data-i="m1.d"></span></li>
+          <li><strong data-i="m2.t"></strong><span data-i="m2.d"></span></li>
+          <li><strong data-i="m3.t"></strong><span data-i="m3.d"></span></li>
+          <li><strong data-i="m4.t"></strong><span data-i="m4.d"></span></li>
+        </ul>
+      </div>
+      <figure class="apparait">
+        <img src="photos-reelles/cadet-moteur-1600.webp" srcset="photos-reelles/cadet-moteur-800.webp 800w, photos-reelles/cadet-moteur-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 50vw" width="1200" height="1600" alt="" data-i-alt="alt.moteur" loading="lazy">
+        <figcaption class="legende" data-i="meca.legende"></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section chapitre" id="realisations" style="padding-top:0">
+    <div class="cadre">
+      <div class="entete-section">
+        <div>
+          <p class="sur titre-chapitre apparait" data-i="real.sur"></p>
+          <h2 class="apparait" data-i="real.titre"></h2>
+        </div>
+        <p class="doux" style="max-width:40ch" data-i="real.texte"></p>
+      </div>
+      <div class="galerie" id="galerie"></div>
+    </div>
+  </section>
+
+  <section class="section contact chapitre" id="contact" style="padding-top:0">
+    <div class="cadre">
+      <div class="intro">
+        <p class="sur titre-chapitre" style="margin:0" data-i="contact.sur"></p>
+        <h2 data-i="contact.titre"></h2>
+        <p data-i="contact.texte"></p>
+        <p class="note-demo" data-i="f.demo"></p>
+      </div>
+      <form id="formulaire" novalidate>
+        <div class="configuration" id="configuration" hidden>
+          <div class="haut"><label for="config-texte" data-i="f.config"></label><button type="button" id="config-retirer" data-i="f.retirer"></button></div>
+          <pre id="config-apercu"></pre>
+          <textarea id="config-texte" name="configuration" hidden></textarea>
+        </div>
+        <div class="champ"><label for="nom" data-i="f.nom"></label><input id="nom" name="nom" autocomplete="name" required></div>
+        <div class="champ"><label for="email" data-i="f.email"></label><input id="email" name="email" type="email" autocomplete="email" required></div>
+        <div class="champ"><label for="tel" data-i="f.tel"></label><input id="tel" name="telephone" type="tel" autocomplete="tel"></div>
+        <div class="champ"><label for="pays" data-i="f.pays"></label><input id="pays" name="pays" autocomplete="country-name"></div>
+        <div class="champ entier">
+          <label for="vehicule" data-i="f.vehicule"></label>
+          <select id="vehicule" name="vehicule">
+            <option value="fj40">Toyota Land Cruiser FJ40</option>
+            <option value="land-rover" data-i="f.v.lr"></option>
+            <option value="autre" data-i="f.v.autre"></option>
+          </select>
+        </div>
+        <div class="champ entier"><label for="message" data-i="f.message"></label><textarea id="message" name="message" data-i-ph="f.message.ph"></textarea></div>
+        <label class="accord" for="accord"><input type="checkbox" id="accord" name="accord" required><span data-i="f.accord"></span></label>
+        <div class="envoi">
+          <button class="bouton plein" type="submit"><span data-i="f.envoyer"></span><span class="fleche" aria-hidden="true">→</span></button>
+          <p class="doux" id="erreur" hidden data-i="f.erreur"></p>
+          <p class="merci" id="merci" hidden data-i="f.merci" role="status"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="cadre">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <a class="logo-pied" href="#accueil"><img src="logos/site/ovale-480.webp" srcset="logos/site/ovale-480.webp 480w, logos/site/ovale-920.webp 920w" sizes="240px" width="480" height="313" alt="Cruiser Heritage" loading="lazy"></a>
+      <p class="doux" style="font-size:14px" data-i="pied.slogan"></p>
+    </div>
+    <nav>
+      <a href="#vehicules" data-i="nav.vehicules"></a>
+      <a href="#configurateur" data-i="nav.configurateur"></a>
+      <a href="#savoir-faire" data-i="nav.savoir"></a>
+      <a href="#vitrine" data-i="nav.realisations"></a>
+      <a href="#contact" data-i="nav.contact"></a>
+    </nav>
+    <div class="langues" id="langues-pied" role="group" aria-label="Langue / Language / Idioma"></div>
+    <div class="bas">
+      <p data-i="pied.mentions"></p>
+      <p><span id="annee"></span> · <span data-marque></span> · <span data-i="pied.demo"></span></p>
+    </div>
+  </div>
+</footer>
+
+<div class="superpose" id="superpose" hidden><p data-i="chargement"></p></div>
+
+<dialog id="visionneuse">
+  <button class="fermer" type="button" id="visionneuse-fermer" data-i="fermer"></button>
+  <figure><img id="visionneuse-image" alt=""><figcaption id="visionneuse-legende"></figcaption></figure>
+</dialog>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// NOM DE LA MARQUE — choisi par Mathis le 01/12/2026 (à remplacer ici seulement)
+// ─────────────────────────────────────────────────────────────
+const MARQUE = 'Cruiser Heritage';
+
+// Version en ligne (Artifact) : l'hébergement n'affiche qu'une seule page, le configurateur
+// s'ouvre donc par-dessus le site au lieu d'être une page à part (réglé par outils/fabriquer.py).
+const CONFIGURATEUR_SUPERPOSE = false;
+
+// ─────────────────────────────────────────────────────────────
+// TEXTES DU SITE — [français, anglais, espagnol]
+// (textes génériques, à faire valider par le propriétaire)
+// ─────────────────────────────────────────────────────────────
+const LANGUES = ['fr', 'en', 'es'];
+const TEXTES = {
+  'nav.vehicules': ['Véhicules', 'Vehicles', 'Vehículos'],
+  'nav.configurateur': ['Configurateur', 'Configurator', 'Configurador'],
+  'nav.savoir': ['Savoir-faire', 'Craftsmanship', 'Artesanía'],
+  'nav.realisations': ['Réalisations', 'Our work', 'Trabajos'],
+  'nav.contact': ['Contact', 'Contact', 'Contacto'],
+  'nav.cta': ['Configurer', 'Configure', 'Configurar'],
+  'nav.menu': ['Menu', 'Menu', 'Menú'],
+
+  'hero.sur': ['Toyota Land Cruiser FJ40 · Restauration sur mesure', 'Toyota Land Cruiser FJ40 · Bespoke restoration', 'Toyota Land Cruiser FJ40 · Restauración a medida'],
+  'hero.titre': ['Une icône, <em>refaite à la main.</em>', 'An icon, <em>rebuilt by hand.</em>', 'Un icono, <em>rehecho a mano.</em>'],
+  'hero.texte': [
+    'Nous restaurons des Land Cruiser FJ40 pièce par pièce, puis nous les finissons selon vos choix : teinte, sellerie, mécanique, équipements.',
+    'We restore Land Cruiser FJ40s piece by piece, then finish each one to your specification: paint, upholstery, drivetrain, equipment.',
+    'Restauramos Land Cruiser FJ40 pieza a pieza y los terminamos según sus elecciones: color, tapicería, mecánica y equipamiento.'],
+  'hero.cta1': ['Configurer votre FJ40', 'Configure your FJ40', 'Configure su FJ40'],
+  'hero.cta2': ['Demander un devis', 'Request a quote', 'Solicitar presupuesto'],
+  'hero.legende': ['Photo réelle · FJ40 Vert Émeraude, soft top sable et treuil', 'Real photo · Emerald Green FJ40, sand soft top and winch', 'Foto real · FJ40 Verde Esmeralda, soft top arena y cabrestante'],
+
+  'intro.titre': [
+    'Ce qui doit rester d’origine le reste. Ce qui peut être <em>amélioré</em> l’est.',
+    'What should stay original stays original. What can be <em>improved</em> is improved.',
+    'Lo que debe seguir siendo original, lo sigue siendo. Lo que puede <em>mejorarse</em>, se mejora.'],
+  'intro.texte': [
+    'Chaque véhicule est démonté, remis en état et remonté. Le dessin, les proportions et l’esprit du FJ40 sont conservés ; le confort, le freinage et la fiabilité sont mis au niveau d’aujourd’hui.',
+    'Every vehicle is taken apart, restored and reassembled. The FJ40’s lines, proportions and character are preserved; comfort, braking and reliability are brought up to today’s standards.',
+    'Cada vehículo se desmonta, se restaura y se vuelve a montar. Se conservan el diseño, las proporciones y el espíritu del FJ40; el confort, la frenada y la fiabilidad se ponen al nivel actual.'],
+
+  'veh.sur': ['Véhicules', 'Vehicles', 'Vehículos'],
+  'veh.titre': ['Deux légendes du <em>tout-terrain.</em>', 'Two <em>off-road</em> legends.', 'Dos leyendas del <em>todoterreno.</em>'],
+  'fj.etat': ['Disponible à la configuration', 'Available to configure', 'Disponible para configurar'],
+  'fj.texte': [
+    'Le tout-terrain court de Toyota, produit de 1960 à 1984. Une silhouette reconnaissable entre toutes, une mécanique robuste et une base idéale pour une restauration complète.',
+    'Toyota’s short-wheelbase off-roader, built from 1960 to 1984. An instantly recognizable shape, rugged engineering and an ideal base for a full restoration.',
+    'El todoterreno corto de Toyota, fabricado de 1960 a 1984. Una silueta inconfundible, una mecánica robusta y una base ideal para una restauración completa.'],
+  'fj.l1': ['Toit', 'Roof', 'Techo'],
+  'fj.v1': ['Sans toit, hard top, soft top ou les deux', 'No top, hard top, soft top or both', 'Sin techo, hard top, soft top o ambos'],
+  'fj.l2': ['Moteur', 'Engine', 'Motor'],
+  'fj.v2': ['2F 6 cylindres 4,2 L d’origine ou V8 Ford Coyote 5,0 L', 'Original 2F 4.2 L inline-six or Ford Coyote 5.0 L V8', '2F de 6 cilindros 4,2 L original o V8 Ford Coyote 5,0 L'],
+  'fj.l3': ['Intérieur', 'Interior', 'Interior'],
+  'fj.v3': ['Cuir sur mesure', 'Bespoke leather', 'Cuero a medida'],
+  'fj.l4': ['Équipements', 'Equipment', 'Equipamiento'],
+  'fj.v4': ['Freins à disque, direction hydraulique, suspension Old Man Emu, climatisation…', 'Disc brakes, power steering, Old Man Emu suspension, air conditioning…', 'Frenos de disco, dirección asistida, suspensión Old Man Emu, aire acondicionado…'],
+  'fj.cta': ['Configurer', 'Configure', 'Configurar'],
+  'lr.etat': ['Bientôt', 'Coming soon', 'Próximamente'],
+  'lr.texte': [
+    'Une seconde gamme de restaurations, consacrée aux Land Rover classiques, est en préparation.',
+    'A second line of restorations, dedicated to classic Land Rovers, is in preparation.',
+    'Se está preparando una segunda línea de restauraciones dedicada a los Land Rover clásicos.'],
+  'lr.cta': ['Être informé', 'Keep me informed', 'Quiero estar informado'],
+
+  'conf.sur': ['Configurateur 3D', '3D configurator', 'Configurador 3D'],
+  'conf.titre': ['Composez <em>le vôtre.</em>', 'Build <em>yours.</em>', 'Diseñe <em>el suyo.</em>'],
+  'conf.texte': [
+    'Faites tourner le véhicule, changez la teinte, le toit, la sellerie et les équipements, puis obtenez le récapitulatif de votre configuration avec un prix indicatif.',
+    'Rotate the vehicle, change the paint, roof, upholstery and equipment, then get a summary of your configuration with an indicative price.',
+    'Gire el vehículo, cambie el color, el techo, la tapicería y el equipamiento, y obtenga el resumen de su configuración con un precio orientativo.'],
+  'conf.c1': ['Teinte de carrosserie', 'Body color', 'Color de carrocería'],
+  'conf.c2': ['Sans toit, hard top ou soft top', 'No top, hard top or soft top', 'Sin techo, hard top o soft top'],
+  'conf.c3': ['Moteur', 'Engine', 'Motor'],
+  'conf.c4': ['Cuir et surpiqûres', 'Leather and stitching', 'Cuero y pespuntes'],
+  'conf.c5': ['Vue intérieure', 'Interior view', 'Vista interior'],
+  'conf.c6': ['Accessoires', 'Accessories', 'Accesorios'],
+  'conf.cta': ['Ouvrir le configurateur', 'Open the configurator', 'Abrir el configurador'],
+
+  'sf.sur': ['Savoir-faire', 'Craftsmanship', 'Artesanía'],
+  'sf.titre': ['Le temps <em>qu’il faut.</em>', 'As long as <em>it takes.</em>', 'El tiempo <em>que haga falta.</em>'],
+  'sf.texte': [
+    'Une restauration complète suit toujours le même ordre. Chaque étape est terminée avant que la suivante ne commence.',
+    'A full restoration always follows the same order. Each stage is finished before the next one begins.',
+    'Una restauración completa sigue siempre el mismo orden. Cada etapa se termina antes de empezar la siguiente.'],
+  'e1.t': ['Démontage et diagnostic', 'Strip-down and assessment', 'Desmontaje y diagnóstico'],
+  'e1.d': ['Le véhicule est entièrement démonté. Chaque pièce est inspectée, puis réparée ou remplacée.', 'The vehicle is fully dismantled. Every part is inspected, then repaired or replaced.', 'El vehículo se desmonta por completo. Cada pieza se inspecciona y se repara o se sustituye.'],
+  'e2.t': ['Châssis et carrosserie', 'Chassis and body', 'Chasis y carrocería'],
+  'e2.d': ['Le châssis est traité, la tôle reprise et préparée pour la peinture.', 'The chassis is treated and the bodywork repaired and prepared for paint.', 'Se trata el chasis y se repara la chapa, que se prepara para la pintura.'],
+  'e3.t': ['Peinture', 'Paint', 'Pintura'],
+  'e3.d': ['Mise en peinture dans la teinte choisie, puis finition de chaque élément.', 'Painted in the color of your choice, then every panel is finished.', 'Pintura en el color elegido y acabado de cada elemento.'],
+  'e4.t': ['Mécanique', 'Mechanicals', 'Mecánica'],
+  'e4.d': ['Moteur d’origine remis en état ou V8 moderne ; freins, direction et suspensions.', 'Original engine rebuilt or a modern V8; brakes, steering and suspension.', 'Motor original reconstruido o V8 moderno; frenos, dirección y suspensiones.'],
+  'e5.t': ['Sellerie', 'Upholstery', 'Tapicería'],
+  'e5.d': ['Intérieur en cuir réalisé sur mesure : teinte, motif et couleur des surpiqûres.', 'Bespoke leather interior: color, pattern and stitching.', 'Interior de cuero a medida: color, motivo y color de los pespuntes.'],
+  'e6.t': ['Essais et livraison', 'Road testing and delivery', 'Pruebas y entrega'],
+  'e6.d': ['Essais sur route, derniers réglages, puis remise du véhicule.', 'Road testing, final adjustments, then handover.', 'Pruebas en carretera, últimos ajustes y entrega del vehículo.'],
+
+  'cuir.sur': ['Sellerie', 'Upholstery', 'Tapicería'],
+  'cuir.titre': ['Le cuir, <em>cousu pour vous.</em>', 'Leather, <em>stitched for you.</em>', 'Cuero, <em>cosido para usted.</em>'],
+  'cuir.texte': [
+    'Caramel, cognac vintage, tabac, bordeaux… Matelassé en losange, en plis verticaux ou lisse, avec des surpiqûres crème, noires ou ton sur ton. Banquette d’origine ou sièges individuels avec console centrale.',
+    'Caramel, vintage cognac, tobacco, burgundy… Diamond-quilted, vertically pleated or smooth, with cream, black or tone-on-tone stitching. Original bench seat or individual seats with a center console.',
+    'Caramelo, coñac vintage, tabaco, burdeos… Acolchado en rombos, con pliegues verticales o liso, con pespuntes crema, negros o tono sobre tono. Banqueta original o asientos individuales con consola central.'],
+  'cuir.legende': ['Photo réelle · cuir losange et console centrale', 'Real photo · diamond-quilted leather and center console', 'Foto real · cuero en rombos y consola central'],
+
+  'meca.sur': ['Mécanique', 'Mechanicals', 'Mecánica'],
+  'meca.titre': ['Le caractère d’origine, <em>la sérénité d’aujourd’hui.</em>', 'Original character, <em>modern peace of mind.</em>', 'El carácter original, <em>la tranquilidad de hoy.</em>'],
+  'm1.t': ['V8 Ford Coyote 5,0 L', 'Ford Coyote 5.0 L V8', 'V8 Ford Coyote 5,0 L'],
+  'm1.d': ['Un moteur moderne pour ceux qui veulent plus de puissance et une fiabilité de tous les jours. Le moteur d’origine, un 2F 6 cylindres de 4,2 L, reste proposé.', 'A modern engine for those who want more power and everyday reliability. The original engine, a 2F 4.2 L inline-six, remains available.', 'Un motor moderno para quienes buscan más potencia y fiabilidad diaria. El motor original, un 2F de 6 cilindros y 4,2 L, sigue disponible.'],
+  'm2.t': ['Freins à disque aux 4 roues', 'Four-wheel disc brakes', 'Frenos de disco en las 4 ruedas'],
+  'm2.d': ['Un freinage adapté à la circulation actuelle.', 'Braking suited to today’s traffic.', 'Una frenada adaptada al tráfico actual.'],
+  'm3.t': ['Direction hydraulique', 'Power steering', 'Dirección asistida'],
+  'm3.d': ['Une conduite plus légère, en ville comme en manœuvre.', 'Lighter steering, in town and when parking.', 'Una conducción más ligera, en ciudad y en maniobras.'],
+  'm4.t': ['Suspension Old Man Emu', 'Old Man Emu suspension', 'Suspensión Old Man Emu'],
+  'm4.d': ['Le kit reconnaissable à ses amortisseurs jaunes, pour plus de confort sur route comme en tout-terrain.', 'The kit recognizable by its yellow shock absorbers, for more comfort on and off the road.', 'El kit reconocible por sus amortiguadores amarillos, para más confort en carretera y fuera de ella.'],
+  'g.ome': ['Kit suspension Old Man Emu, amortisseurs jaunes', 'Old Man Emu suspension kit, yellow shocks', 'Kit de suspensión Old Man Emu, amortiguadores amarillos'],
+  'meca.legende': ['Photo réelle · moteur 2F 6 cylindres', 'Real photo · 2F six-cylinder engine', 'Foto real · motor 2F de 6 cilindros'],
+  'g.emav': ['Vert Émeraude, soft top sable et treuil', 'Emerald Green, sand soft top and winch', 'Verde Esmeralda, soft top arena y cabrestante'],
+  'g.emar': ['Vert Émeraude, roue de secours arrière', 'Emerald Green, rear spare wheel', 'Verde Esmeralda, rueda de repuesto trasera'],
+  'g.catelier': ['Cadet Blue, jantes noires et pneus tout-terrain', 'Cadet Blue, black wheels and all-terrain tyres', 'Cadet Blue, llantas negras y neumáticos todoterreno'],
+  'g.cmoteur': ['Moteur 2F 6 cylindres d\'origine', 'Original 2F six-cylinder engine', 'Motor 2F de 6 cilindros original'],
+  'g.csieges': ['Sièges individuels en cuir losange', 'Diamond-quilted individual seats', 'Asientos individuales de cuero en rombos'],
+  'g.ccote': ['Cadet Blue, hard top assorti', 'Cadet Blue, matching hard top', 'Cadet Blue, hard top a juego'],
+  'g.cint': ['Intérieur cuir cognac, losange', 'Cognac leather interior, diamond quilting', 'Interior de cuero coñac, rombos'],
+  'g.cdash': ['Tableau de bord et sièges individuels', 'Dashboard and individual seats', 'Salpicadero y asientos individuales'],
+  'g.closange': ['Cuir losange, surpiqûres ton sur ton', 'Diamond-quilted leather, tone-on-tone stitching', 'Cuero en rombos, pespuntes en el mismo tono'],
+
+  'real.sur': ['Galerie', 'Gallery', 'Galería'],
+  'real.titre': ['Dans <em>le détail.</em>', 'In <em>detail.</em>', 'En <em>detalle.</em>'],
+  'real.texte': ['FJ40 Vert Émeraude et Cadet Blue : extérieurs, intérieurs cuir et mécanique.', 'Emerald Green and Cadet Blue FJ40s: exteriors, leather interiors and mechanics.', 'FJ40 Verde Esmeralda y Cadet Blue: exteriores, interiores de cuero y mecánica.'],
+  'tag.photo': ['Photo réelle', 'Real photo', 'Foto real'],
+  'tag.3d': ['Visuel 3D', '3D render', 'Imagen 3D'],
+  'g.accueil': ['Vert Brume, hard top blanc', 'Mist Green, white hard top', 'Verde Bruma, hard top blanco'],
+  'g.i3': ['Cuir caramel, losange et surpiqûres crème', 'Caramel leather, diamond quilting, cream stitching', 'Cuero caramelo, rombos y pespuntes crema'],
+  'g.i1': ['Sièges individuels et console centrale', 'Individual seats and center console', 'Asientos individuales y consola central'],
+  'g.i4': ['Cuir cognac vintage, losange', 'Vintage cognac leather, diamond quilting', 'Cuero coñac vintage, rombos'],
+  'g.i2': ['Banquettes arrière en cuir cognac', 'Rear benches in cognac leather', 'Banquetas traseras en cuero coñac'],
+  'g.profil': ['Freeborn Red (309), soft top', 'Freeborn Red (309), soft top', 'Freeborn Red (309), soft top'],
+  'g.avant': ['Sky Blue (854), treuil WARN et feux LED', 'Sky Blue (854), WARN winch and LED lights', 'Sky Blue (854), cabrestante WARN y luces LED'],
+  'g.arriere': ['Dune Beige (416), soft top et roue de secours', 'Dune Beige (416), soft top and spare wheel', 'Dune Beige (416), soft top y rueda de repuesto'],
+  'fermer': ['Fermer', 'Close', 'Cerrar'],
+  'chargement': ['Chargement…', 'Loading…', 'Cargando…'],
+  'erreur.conf': ['Le configurateur n’a pas pu s’ouvrir. Réessayez.', 'The configurator could not open. Please try again.', 'No se pudo abrir el configurador. Inténtelo de nuevo.'],
+
+  'contact.sur': ['Contact', 'Contact', 'Contacto'],
+  'contact.titre': ['Parlons de <em>votre projet.</em>', 'Let’s talk about <em>your project.</em>', 'Hablemos de <em>su proyecto.</em>'],
+  'contact.texte': [
+    'Décrivez le véhicule que vous imaginez, ou envoyez directement votre configuration depuis le configurateur. Nous revenons vers vous pour en parler.',
+    'Describe the vehicle you have in mind, or send your configuration straight from the configurator. We will get back to you to discuss it.',
+    'Describa el vehículo que imagina o envíe directamente su configuración desde el configurador. Nos pondremos en contacto con usted para hablarlo.'],
+  'f.demo': [
+    'Version de démonstration : l’envoi des demandes n’est pas encore branché.',
+    'Demo version: sending requests is not connected yet.',
+    'Versión de demostración: el envío de solicitudes aún no está conectado.'],
+  'f.config': ['Votre configuration', 'Your configuration', 'Su configuración'],
+  'f.retirer': ['Retirer', 'Remove', 'Quitar'],
+  'f.nom': ['Nom et prénom', 'Full name', 'Nombre y apellidos'],
+  'f.email': ['E-mail', 'Email', 'Correo electrónico'],
+  'f.tel': ['Téléphone (facultatif)', 'Phone (optional)', 'Teléfono (opcional)'],
+  'f.pays': ['Pays', 'Country', 'País'],
+  'f.vehicule': ['Véhicule', 'Vehicle', 'Vehículo'],
+  'f.v.lr': ['Land Rover (bientôt)', 'Land Rover (coming soon)', 'Land Rover (próximamente)'],
+  'f.v.autre': ['Autre', 'Other', 'Otro'],
+  'f.message': ['Votre message', 'Your message', 'Su mensaje'],
+  'f.message.ph': ['Teinte, usage prévu, délai souhaité…', 'Color, intended use, preferred timing…', 'Color, uso previsto, plazo deseado…'],
+  'f.accord': [
+    'J’accepte que ces informations soient utilisées pour répondre à ma demande.',
+    'I agree that this information may be used to respond to my request.',
+    'Acepto que esta información se utilice para responder a mi solicitud.'],
+  'f.envoyer': ['Envoyer la demande', 'Send request', 'Enviar la solicitud'],
+  'f.erreur': [
+    'Indiquez votre nom, une adresse e-mail valide, et cochez la case d’accord.',
+    'Please enter your name and a valid email address, and tick the consent box.',
+    'Indique su nombre y un correo electrónico válido, y marque la casilla de consentimiento.'],
+  'f.merci': [
+    'Merci. Votre demande est prête, mais rien n’a été envoyé : sur cette version de démonstration, l’envoi n’est pas encore branché.',
+    'Thank you. Your request is ready, but nothing has been sent: sending is not connected yet on this demo version.',
+    'Gracias. Su solicitud está lista, pero no se ha enviado nada: en esta versión de demostración el envío aún no está conectado.'],
+
+  'pied.slogan': ['Land Cruiser FJ40 restaurés à la main', 'Hand-restored Land Cruiser FJ40s', 'Land Cruiser FJ40 restaurados a mano'],
+  'pied.mentions': [
+    'Toyota, Land Cruiser et Land Rover sont des marques de leurs propriétaires respectifs. Ce site est indépendant de ces constructeurs.',
+    'Toyota, Land Cruiser and Land Rover are trademarks of their respective owners. This website is independent of these manufacturers.',
+    'Toyota, Land Cruiser y Land Rover son marcas de sus respectivos propietarios. Este sitio es independiente de dichos fabricantes.'],
+  'alt.arriere': ['Visuel 3D d\'un FJ40 beige avec soft top noir, vu de trois quarts arrière', '3D render of a beige FJ40 with a black soft top, rear three-quarter view', 'Imagen 3D de un FJ40 beige con soft top negro, vista trasera de tres cuartos'],
+  'alt.sieges': ['Sièges individuels en cuir cognac losangé d\'un FJ40 Cadet Blue', 'Diamond-quilted cognac leather individual seats in a Cadet Blue FJ40', 'Asientos individuales de cuero coñac en rombos de un FJ40 Cadet Blue'],
+  'alt.moteur': ['Compartiment moteur restauré avec le moteur 2F six cylindres', 'Restored engine bay with the 2F six-cylinder engine', 'Compartimento del motor restaurado con el motor 2F de seis cilindros'],
+  'defiler': ['Découvrir', 'Discover', 'Descubrir'],
+  'vit.sur': ['Réalisations', 'Our builds', 'Realizaciones'],
+  'vit.titre': ['Deux FJ40, <em>deux caractères.</em>', 'Two FJ40s, <em>two characters.</em>', 'Dos FJ40, <em>dos caracteres.</em>'],
+  'vit.texte': ['Chaque véhicule est restauré puis personnalisé selon les choix de son propriétaire. Retrouvez chacun d\'eux dans le configurateur 3D.', 'Every vehicle is restored, then tailored to its owner\'s choices. Find each of them in the 3D configurator.', 'Cada vehículo se restaura y luego se personaliza según las elecciones de su propietario. Encuentre cada uno en el configurador 3D.'],
+  'vit.photo': ['Photo réelle', 'Real photo', 'Foto real'],
+  'vit.em.details': ['Soft top sable, pare-chocs chromé, treuil et jantes acier noires.', 'Sand soft top, chrome bumper, winch and black steel wheels.', 'Soft top arena, parachoques cromado, cabrestante y llantas de acero negras.'],
+  'vit.cb.details': ['Hard top assorti, jantes noires, pneus tout-terrain, treuil et feux longue portée à l\'avant, intérieur cuir cognac losangé.', 'Matching hard top, black wheels, all-terrain tyres, front winch and driving lights, diamond-quilted cognac leather interior.', 'Hard top a juego, llantas negras, neumáticos todoterreno, cabrestante y faros de largo alcance delanteros, interior de cuero coñac en rombos.'],
+  'vit.voir': ['Voir cette configuration en 3D', 'See this build in 3D', 'Ver esta configuración en 3D'],
+  'alt.emeraude': ['FJ40 Vert Émeraude avec soft top sable, vu de trois quarts arrière', 'Emerald Green FJ40 with a sand soft top, rear three-quarter view', 'FJ40 Verde Esmeralda con soft top arena, vista trasera de tres cuartos'],
+  'alt.cadet': ['FJ40 Cadet Blue avec hard top et jantes noires', 'Cadet Blue FJ40 with hard top and black wheels', 'FJ40 Cadet Blue con hard top y llantas negras'],
+  'pied.demo': ['Version de démonstration', 'Demo version', 'Versión de demostración'],
+};
+
+// Galerie « Réalisations » : photos réelles (véhicules de Mathis), puis un visuel 3D d'option
+const GALERIE = [
+  { src: 'photos-reelles/emeraude-arriere.jpg', cle: 'g.emar', type: 'photo', large: true },
+  { src: 'photos-reelles/cadet-interieur.jpg', cle: 'g.cint', type: 'photo' },
+  { src: 'photos-reelles/cadet-atelier.jpg', cle: 'g.catelier', type: 'photo' },
+  { src: 'photos-reelles/cadet-cuir-losange.jpg', cle: 'g.closange', type: 'photo' },
+  { src: 'photos-reelles/cadet-tableau-de-bord.jpg', cle: 'g.cdash', type: 'photo' },
+  { src: 'photos-reelles/cadet-cote.jpg', cle: 'g.ccote', type: 'photo', large: true },
+  { src: 'photos-reelles/cadet-sieges.jpg', cle: 'g.csieges', type: 'photo' },
+  { src: 'photos-reelles/cadet-moteur.jpg', cle: 'g.cmoteur', type: 'photo' },
+  { src: 'photos-reelles/emeraude-avant.jpg', cle: 'g.emav', type: 'photo', large: true },
+];
+
+// ─────────────────────────────────────────────────────────────
+// LANGUE : ?lang=xx, sinon dernier choix, sinon langue du navigateur, sinon anglais
+// ─────────────────────────────────────────────────────────────
+const parametres = new URLSearchParams(location.search);
+let langue = (() => {
+  const q = parametres.get('lang');
+  if (LANGUES.includes(q)) return q;
+  try { const s = localStorage.getItem('langue'); if (LANGUES.includes(s)) return s; } catch {}
+  for (const l of navigator.languages ?? [navigator.language]) {
+    const c = String(l).slice(0, 2).toLowerCase();
+    if (LANGUES.includes(c)) return c;
+  }
+  return 'en';
+})();
+const tx = cle => (TEXTES[cle] ?? [])[LANGUES.indexOf(langue)] ?? TEXTES[cle]?.[0] ?? '';
+
+function appliquerLangue(l, memoriser) {
+  langue = l;
+  if (memoriser) try { localStorage.setItem('langue', l); } catch {}
+  document.documentElement.lang = l;
+  document.title = `${MARQUE} · ${tx('pied.slogan')}`;
+  for (const e of document.querySelectorAll('[data-i]')) e.innerHTML = tx(e.dataset.i);
+  for (const e of document.querySelectorAll('[data-i-ph]')) e.placeholder = tx(e.dataset.iPh);
+  for (const e of document.querySelectorAll('[data-i-alt]')) e.alt = tx(e.dataset.iAlt);
+  document.getElementById('burger').setAttribute('aria-label', tx('nav.menu'));
+  for (const e of document.querySelectorAll('.vers-configurateur')) e.href = `configurateur.html?lang=${l}` + (e.dataset.preset ? '#' + e.dataset.preset : '');
+  for (const b of document.querySelectorAll('.langues button')) b.setAttribute('aria-pressed', b.dataset.l === l);
+  construireGalerie();
+}
+
+for (const zone of document.querySelectorAll('.langues')) for (const l of LANGUES) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = l.toUpperCase(); b.dataset.l = l;
+  b.onclick = () => appliquerLangue(l, true);
+  zone.appendChild(b);
+}
+for (const e of document.querySelectorAll('[data-marque]')) e.textContent = MARQUE;
+document.getElementById('annee').textContent = '© ' + new Date().getFullYear();
+
+// ─────────────────────────────────────────────────────────────
+// GALERIE + VISIONNEUSE
+// ─────────────────────────────────────────────────────────────
+// Apparitions douces au défilement (le contenu reste visible sans JavaScript)
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+  document.documentElement.classList.add('anim');
+  const obs = new IntersectionObserver(entrees => {
+    for (const e of entrees) if (e.isIntersecting) { e.target.classList.add('vu'); obs.unobserve(e.target); }
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  for (const el of document.querySelectorAll('.apparait')) obs.observe(el);
+}
+// Barre de progression de lecture (fine ligne or en haut de l'écran)
+{
+  const barre = document.querySelector('.progression');
+  let attente = false;
+  const maj = () => { attente = false; const h = document.documentElement.scrollHeight - innerHeight; barre.style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`; };
+  addEventListener('scroll', () => { if (!attente) { attente = true; requestAnimationFrame(maj); } }, { passive: true });
+  maj();
+}
+const visionneuse = document.getElementById('visionneuse');
+function construireGalerie() {
+  const zone = document.getElementById('galerie');
+  zone.innerHTML = '';
+  for (const g of GALERIE) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    if (g.large) b.className = 'large';
+    const base = g.src.replace(/\.jpg$/, '');
+    b.innerHTML = `<img src="${base}-800.webp" srcset="${base}-800.webp 800w, ${base}-1600.webp 1600w" sizes="${g.large ? '(max-width: 860px) 100vw, 50vw' : '(max-width: 860px) 50vw, 25vw'}" alt="${tx(g.cle)}" loading="lazy"><span class="etiquette"><span>${tx(g.type === '3d' ? 'tag.3d' : 'tag.photo')}</span><em>${tx(g.cle)}</em></span>`;
+    b.onclick = () => {
+      document.getElementById('visionneuse-image').src = g.src.replace(/\.jpg$/, '-1600.webp');
+      document.getElementById('visionneuse-legende').textContent = `${tx(g.type === '3d' ? 'tag.3d' : 'tag.photo')} · ${tx(g.cle)}`;
+      visionneuse.showModal ? visionneuse.showModal() : visionneuse.setAttribute('open', '');
+    };
+    zone.appendChild(b);
+  }
+}
+document.getElementById('visionneuse-fermer').onclick = () => visionneuse.close();
+visionneuse.addEventListener('click', e => { if (e.target === visionneuse) visionneuse.close(); });
+
+// ─────────────────────────────────────────────────────────────
+// EN-TÊTE : fond au défilement, menu sur mobile
+// ─────────────────────────────────────────────────────────────
+const entete = document.getElementById('entete'), burger = document.getElementById('burger');
+const majEntete = () => entete.classList.toggle('plein', scrollY > 40);
+addEventListener('scroll', majEntete, { passive: true }); majEntete();
+burger.onclick = () => {
+  const ouvert = entete.classList.toggle('ouvert');
+  burger.setAttribute('aria-expanded', ouvert);
+};
+for (const a of document.querySelectorAll('#menu a')) a.addEventListener('click', () => {
+  entete.classList.remove('ouvert'); burger.setAttribute('aria-expanded', 'false');
+});
+
+// ─────────────────────────────────────────────────────────────
+// FORMULAIRE DE DEVIS (démonstration : rien n'est envoyé)
+// ─────────────────────────────────────────────────────────────
+const formulaire = document.getElementById('formulaire');
+for (const a of document.querySelectorAll('[data-vehicule]'))
+  a.addEventListener('click', () => { document.getElementById('vehicule').value = a.dataset.vehicule; });
+
+// Configuration envoyée par le configurateur (« Envoyer la demande »)
+let configuration = parametres.get('devis');
+try {
+  configuration ??= localStorage.getItem('devis_configuration');
+  localStorage.removeItem('devis_configuration');
+} catch {}
+function montrerConfiguration(texte) {
+  document.getElementById('configuration').hidden = !texte;
+  document.getElementById('config-apercu').textContent = texte ?? '';
+  document.getElementById('config-texte').value = texte ?? '';
+}
+if (configuration) {
+  montrerConfiguration(configuration);
+  document.getElementById('vehicule').value = 'fj40';
+  requestAnimationFrame(() => document.getElementById('contact').scrollIntoView());
+  // adresse raccourcie : la configuration n'a plus besoin d'y figurer
+  try { history.replaceState(null, '', location.pathname + '?lang=' + langue + '#contact'); } catch {}
+}
+document.getElementById('config-retirer').onclick = () => montrerConfiguration(null);
+
+formulaire.addEventListener('submit', e => {
+  e.preventDefault();
+  const ok = formulaire.nom.value.trim() && formulaire.email.checkValidity() && formulaire.email.value && formulaire.accord.checked;
+  document.getElementById('erreur').hidden = !!ok;
+  if (!ok) return;
+  // À brancher : envoi réel de la demande (e-mail ou outil de suivi des clients)
+  document.getElementById('merci').hidden = false;
+});
+
+// ─────────────────────────────────────────────────────────────
+// CONFIGURATEUR PAR-DESSUS LE SITE (version en ligne uniquement)
+// ─────────────────────────────────────────────────────────────
+const superpose = document.getElementById('superpose');
+async function ouvrirConfigurateur(preset = '') {
+  superpose.hidden = false;
+  document.documentElement.style.overflow = 'hidden';
+  let cadre = superpose.querySelector('iframe');
+  if (cadre && cadre.dataset.preset !== preset) { cadre.remove(); cadre = null; }   // autre configuration demandée : on recharge
+  if (cadre) {
+    // déjà chargé : on aligne seulement sa langue sur celle du site
+    try { cadre.contentDocument.querySelector(`#langues button[data-l="${langue}"]`)?.click(); } catch {}
+    return;
+  }
+  try {
+    const r = await fetch('configurateur.html');
+    if (!r.ok) throw new Error(r.status);
+    let page = (await r.text()).replace("const q = new URLSearchParams(location.search).get('lang');", `const q = '${langue}';`);
+    if (preset) page = page.replace('const p = new URLSearchParams(location.hash.slice(1));', `const p = new URLSearchParams(${JSON.stringify(preset)});`);
+    const f = document.createElement('iframe');
+    f.title = tx('nav.configurateur'); f.allow = 'fullscreen; clipboard-write';
+    f.srcdoc = page; f.dataset.preset = preset;
+    superpose.appendChild(f);
+  } catch {
+    superpose.querySelector('p').textContent = tx('erreur.conf');
+    setTimeout(fermerConfigurateur, 2500);
+  }
+}
+function fermerConfigurateur() {
+  superpose.hidden = true;
+  document.documentElement.style.overflow = '';
+  superpose.querySelector('p').textContent = tx('chargement');
+}
+// Appelé par le configurateur (« ← Accueil » ou « Envoyer la demande »)
+window.retourDuConfigurateur = (ancre, devis, l) => {
+  fermerConfigurateur();
+  if (LANGUES.includes(l) && l !== langue) appliquerLangue(l, true);
+  if (devis) { montrerConfiguration(devis); document.getElementById('vehicule').value = 'fj40'; }
+  document.getElementById(ancre)?.scrollIntoView();
+};
+if (CONFIGURATEUR_SUPERPOSE) for (const a of document.querySelectorAll('.vers-configurateur'))
+  a.addEventListener('click', e => { e.preventDefault(); ouvrirConfigurateur(a.dataset.preset || ''); });
+
+appliquerLangue(langue, false);
+</script>
+</body>
+</html>
