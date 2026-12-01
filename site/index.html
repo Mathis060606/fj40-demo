@@ -184,12 +184,12 @@
 
   .duo { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 7vw, 110px); align-items: center; }
   .duo figure { margin: 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  .duo figure img { width: 100%; object-fit: cover; border-radius: 3px; }
+  .duo figure img { width: 100%; height: auto; object-fit: cover; border-radius: 3px; }
   .duo .texte { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
   .duo .texte > p { font-size: 17px; max-width: 46ch; color: rgba(242, 239, 233, .82); }
   .cuir figure { max-width: 560px; }
-  .cuir figure img { aspect-ratio: 4 / 5; }
-  .meca figure img { aspect-ratio: 4 / 3; }
+  .cuir figure img { aspect-ratio: 4 / 5; object-position: 55% 70%; }
+  .meca figure img { aspect-ratio: 4 / 3; object-position: 50% 62%; }
   .points { list-style: none; margin: 0; padding: 0; }
   .points li { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 20px 0; border-top: 1px solid var(--filet); }
   .points li:last-child { border-bottom: 1px solid var(--filet); }
@@ -278,6 +278,7 @@
     .entete .bouton { display: none; }
     .methode .cadre, .contact .cadre, .duo, .vehicules .grille { grid-template-columns: 1fr; }
     .meca figure { order: -1; }
+    .cuir figure img { aspect-ratio: 1 / 1; object-position: 60% 72%; }
     .contact .intro { position: static; }
     .bandeau { flex-direction: column; align-items: stretch; min-height: 0; }
     .bandeau > img { position: relative; top: auto; transform: none; width: 100%; height: auto; aspect-ratio: 16 / 10; -webkit-mask-image: none; mask-image: none; }
